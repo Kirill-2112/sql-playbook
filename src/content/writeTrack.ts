@@ -3,29 +3,28 @@ import type { DatasetId, Exercise, Level } from './types'
 
 /**
  * Write SQL: every exercise as a "write the query" task, by topic, like an interview (an empty editor and a question).
- * The interview set: the patterns interviewers ask most, easy to hard, picked from verified exercises.
+ * The interview set: the query patterns that public interview-prep guides repeat most (counted over 8 guides on
+ * 2026-11-29: docs/interview-patterns.md has the sources and the count), easy to hard, from verified exercises.
  */
 export const INTERVIEW_IDS = [
-  'northwind-008', // the latest rows
-  'northwind-014', // customers who never ordered: anti-join
-  'sakila-017', // duplicates with a self-join
-  'northwind-019', // orders with both products: HAVING count(distinct)
-  'northwind-095', // in one set, not the other
-  'sakila-026', // above the average: a subquery
-  'northwind-155', // the second highest
-  'northwind-022', // top 3 per group
-  'employees-017', // top earners per department
-  'northwind-024', // running total
-  'northwind-133', // month-over-month growth: LAG
-  'northwind-157', // moving average
-  'northwind-158', // the median
-  'sakila-049', // the latest row per customer
-  'northwind-025', // share of the biggest customers
-  'sakila-025', // every month, also the empty ones
-  'sakila-028', // streaks: gaps and islands
-  'northwind-026', // everyone under a manager: recursion
-  'employees-104', // compare each row with its group
-  'northwind-029', // ordering streaks of one customer
+  'northwind-014', // rows with no match: anti-join (4 of 8 guides)
+  'northwind-015', // self-join: employee and manager (6)
+  'sakila-017', // duplicates: find them (7)
+  'northwind-019', // groups that meet a condition: HAVING (3)
+  'northwind-155', // the second highest (5)
+  'chinook-027', // conditional aggregation: a pivot (5)
+  'northwind-022', // top N per group (7)
+  'employees-017', // top N per group, by department (7)
+  'sakila-049', // the latest row per group (4)
+  'northwind-024', // running total (7)
+  'northwind-133', // compare with the previous period: LAG (6)
+  'northwind-157', // moving average (4)
+  'northwind-025', // percentages and ratios (3)
+  'delivery-116', // retention: did the cohort come back (3)
+  'sakila-028', // gaps and islands (8)
+  'northwind-029', // gaps and islands, per customer (8)
+  'northwind-026', // recursive hierarchy (3)
+  'northwind-139', // duplicates: delete them, keep one (7)
 ] as const
 
 export const INTERVIEW = 'interview'
@@ -44,7 +43,7 @@ export function setExercises(all: Exercise[], set: string): Exercise[] {
 }
 
 export function setName(set: string): string {
-  return set === INTERVIEW ? 'Interview classics' : (TOPICS.find((t) => t.id === set)?.name ?? set)
+  return set === INTERVIEW ? 'Interview patterns' : (TOPICS.find((t) => t.id === set)?.name ?? set)
 }
 
 export function setLevel(set: string): Level | null {

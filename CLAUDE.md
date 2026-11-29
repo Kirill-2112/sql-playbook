@@ -168,7 +168,8 @@ Audit of 2026-10-15:
   UPDATE with checkSql). Conclusions quote the steps' real results; recheck them if the data changes.
 - Write SQL (2026-11-25): `/practice` (WriteTrackPage, the Practice tab; `/write` redirects there; labs live on the
   path and home only, 2026-11-26) lists every topic by level with
-  "written / total", plus "Interview classics" (`INTERVIEW_IDS` in `src/content/writeTrack.ts`). `/write/:set`
+  "written / total", plus "Interview patterns" (`INTERVIEW_IDS` in `src/content/writeTrack.ts`; chosen by counting 8 public prep
+  guides, docs/interview-patterns.md: never claim "what interviewers ask most" without a source). `/write/:set`
   (WriteSessionPage) plays the next 5 exercises of the set not yet written, as write tasks; each success is saved at
   once via LessonPlayer's `onTaskDone` into `written` (exercise id → first success, merged across devices).
 - Captcha: Cloudflare Turnstile on the email sign-in form (TurnstileWidget, loaded only there). The site key comes from

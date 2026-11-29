@@ -46,8 +46,8 @@ export function WriteTrackPage() {
 
       <Featured to={`/write/${INTERVIEW}`}>
         <span>
-          <strong>Interview classics</strong>
-          <small>The questions interviewers ask most</small>
+          <strong>Interview patterns</strong>
+          <small>The patterns most interview guides repeat</small>
         </span>
         <Count done={interview.done} total={interview.total} />
       </Featured>

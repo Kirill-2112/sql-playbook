@@ -18,7 +18,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 953,
+    "exerciseCount": 955,
     "exercises": [
       {
         "id": "sakila-001",
@@ -75,7 +75,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 762,
+    "exerciseCount": 764,
     "exercises": [
       {
         "id": "sakila-001",
@@ -132,7 +132,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 57,
+    "exerciseCount": 58,
     "exercises": [
       {
         "id": "sakila-003",
@@ -239,7 +239,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 612,
+    "exerciseCount": 614,
     "exercises": [
       {
         "id": "sakila-001",
@@ -403,7 +403,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 410,
+    "exerciseCount": 412,
     "exercises": [
       {
         "id": "sakila-003",
@@ -459,7 +459,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 44,
+    "exerciseCount": 45,
     "exercises": [
       {
         "id": "employees-072",
@@ -645,7 +645,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 141,
+    "exerciseCount": 143,
     "exercises": [
       {
         "id": "sakila-018",
@@ -899,7 +899,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 379,
+    "exerciseCount": 381,
     "exercises": [
       {
         "id": "chinook-070",
@@ -1004,7 +1004,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 416,
+    "exerciseCount": 418,
     "exercises": [
       {
         "id": "lahman-004",
@@ -1072,7 +1072,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 61,
+    "exerciseCount": 63,
     "exercises": [
       {
         "id": "delivery-058",
@@ -1332,7 +1332,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 86,
+    "exerciseCount": 87,
     "exercises": [
       {
         "id": "sakila-099",
@@ -1644,7 +1644,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 84,
+    "exerciseCount": 85,
     "exercises": [
       {
         "id": "sakila-006",
@@ -2204,7 +2204,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 377,
+    "exerciseCount": 379,
     "exercises": [
       {
         "id": "sakila-084",
@@ -2388,7 +2388,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 80,
+    "exerciseCount": 81,
     "exercises": [
       {
         "id": "sakila-084",
@@ -2639,7 +2639,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 126,
+    "exerciseCount": 127,
     "exercises": [
       {
         "id": "chinook-070",
@@ -2943,7 +2943,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 30,
+    "exerciseCount": 31,
     "exercises": [
       {
         "id": "employees-067",
@@ -3027,7 +3027,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 2,
+    "exerciseCount": 3,
     "exercises": [
       {
         "id": "chinook-108",
@@ -3037,6 +3037,11 @@
       {
         "id": "employees-124",
         "title": "First pay and latest pay",
+        "level": 3
+      },
+      {
+        "id": "delivery-129",
+        "title": "The sign-up funnel",
         "level": 3
       }
     ]
@@ -4014,7 +4019,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 150,
+    "exerciseCount": 152,
     "exercises": [
       {
         "id": "chinook-008",
@@ -4392,7 +4397,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 17,
+    "exerciseCount": 18,
     "exercises": [
       {
         "id": "northwind-130",
@@ -4506,7 +4511,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 48,
+    "exerciseCount": 49,
     "exercises": [
       {
         "id": "northwind-069",
@@ -4704,7 +4709,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 50,
+    "exerciseCount": 51,
     "exercises": [
       {
         "id": "sakila-114",
@@ -4911,7 +4916,7 @@
       ]
     ],
     "mysqlChecked": true,
-    "exerciseCount": 195,
+    "exerciseCount": 196,
     "exercises": [
       {
         "id": "sakila-003",

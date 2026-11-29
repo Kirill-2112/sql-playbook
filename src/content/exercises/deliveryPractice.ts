@@ -451,4 +451,192 @@ where two_before = m - interval 2 month;`,
       { label: 'MySQL: LAG', url: MY + 'window-function-descriptions.html#function_lag' },
     ],
   },
+  {
+    id: 'delivery-129',
+    dataset: 'delivery',
+    level: 3,
+    topics: ['cte', 'set-operations', 'lag-lead'],
+    title: 'The sign-up funnel',
+    prompt:
+      'Build a funnel of four steps: 1 Signed up (every customer), 2 Placed an order (any status), 3 Got a delivery (at least one delivered order), 4 Ordered again (two or more delivered orders). Show the step number, its name, the number of customers, the percent of all sign-ups and the percent of the step before (1 decimal; empty for step 1).',
+    orderMatters: true,
+    solutions: [
+      {
+        approach: 'One row per customer, then UNION ALL of the steps',
+        postgres: `with per_customer as (
+  select c.id,
+         count(o.id) as orders,
+         count(*) filter (where o.status = 'delivered') as delivered
+  from customers c
+  left join orders o on o.customer_id = c.id
+  group by c.id
+),
+steps as (
+  select 1 as step, 'Signed up' as stage, count(*) as customers from per_customer
+  union all
+  select 2, 'Placed an order', count(*) from per_customer where orders > 0
+  union all
+  select 3, 'Got a delivery', count(*) from per_customer where delivered > 0
+  union all
+  select 4, 'Ordered again', count(*) from per_customer where delivered > 1
+)
+select step, stage, customers,
+       round(100.0 * customers / first_value(customers) over (order by step), 1) as pct_of_signups,
+       round(100.0 * customers / lag(customers) over (order by step), 1) as pct_of_previous
+from steps
+order by step;`,
+        mysql: `with per_customer as (
+  select c.id,
+         count(o.id) as orders,
+         count(case when o.status = 'delivered' then 1 end) as delivered
+  from customers c
+  left join orders o on o.customer_id = c.id
+  group by c.id
+),
+steps as (
+  select 1 as step, 'Signed up' as stage, count(*) as customers from per_customer
+  union all
+  select 2, 'Placed an order', count(*) from per_customer where orders > 0
+  union all
+  select 3, 'Got a delivery', count(*) from per_customer where delivered > 0
+  union all
+  select 4, 'Ordered again', count(*) from per_customer where delivered > 1
+)
+select step, stage, customers,
+       round(100.0 * customers / first_value(customers) over (order by step), 1) as pct_of_signups,
+       round(100.0 * customers / lag(customers) over (order by step), 1) as pct_of_previous
+from steps
+order by step;`,
+        mysqlNote: 'MySQL has no FILTER: COUNT(CASE WHEN … THEN 1 END) counts the same rows.',
+        explanation:
+          'A funnel counts how many people reach each step. Count once per customer, stack the steps with UNION ALL, then compare each step with the first (FIRST_VALUE) and with the one before it (LAG).',
+      },
+      {
+        approach: 'Each step counted from orders directly',
+        postgres: `with steps as (
+  select 1 as step, 'Signed up' as stage, count(*) as customers from customers
+  union all
+  select 2, 'Placed an order', count(distinct customer_id) from orders
+  union all
+  select 3, 'Got a delivery', count(distinct customer_id) from orders where status = 'delivered'
+  union all
+  select 4, 'Ordered again', count(*)
+  from (select customer_id from orders where status = 'delivered'
+        group by customer_id having count(*) > 1) as repeat_customers
+)
+select step, stage, customers,
+       round(100.0 * customers / first_value(customers) over (order by step), 1) as pct_of_signups,
+       round(100.0 * customers / lag(customers) over (order by step), 1) as pct_of_previous
+from steps
+order by step;`,
+        mysql: `with steps as (
+  select 1 as step, 'Signed up' as stage, count(*) as customers from customers
+  union all
+  select 2, 'Placed an order', count(distinct customer_id) from orders
+  union all
+  select 3, 'Got a delivery', count(distinct customer_id) from orders where status = 'delivered'
+  union all
+  select 4, 'Ordered again', count(*)
+  from (select customer_id from orders where status = 'delivered'
+        group by customer_id having count(*) > 1) as repeat_customers
+)
+select step, stage, customers,
+       round(100.0 * customers / first_value(customers) over (order by step), 1) as pct_of_signups,
+       round(100.0 * customers / lag(customers) over (order by step), 1) as pct_of_previous
+from steps
+order by step;`,
+        explanation: 'COUNT(DISTINCT customer_id) per step, HAVING for "two or more". Shorter, but every step reads the orders again.',
+      },
+    ],
+    comparison: 'Same numbers. The first reads the orders once; the second is easier to extend with one more step.',
+    docs: [
+      { label: 'PostgreSQL: window functions', url: PG + 'functions-window.html' },
+      { label: 'MySQL: FIRST_VALUE and LAG', url: MY + 'window-function-descriptions.html' },
+    ],
+  },
+  {
+    id: 'delivery-130',
+    dataset: 'delivery',
+    level: 3,
+    topics: ['dates-advanced', 'subqueries'],
+    title: 'An order in the first week',
+    prompt:
+      'For customers who signed up in 2025: by sign-up month, how many signed up, how many placed an order in their first 7 days (from the sign-up date up to, not including, the same date a week later), and that share in percent (1 decimal)?',
+    orderMatters: true,
+    solutions: [
+      {
+        approach: 'Who ordered in the window, then LEFT JOIN',
+        postgres: `with quick as (
+  select distinct c.id
+  from customers c
+  join orders o
+    on o.customer_id = c.id
+   and o.created_at >= c.signed_up_at
+   and o.created_at < c.signed_up_at + 7
+)
+select date_trunc('month', c.signed_up_at)::date as month,
+       count(*) as signups,
+       count(q.id) as ordered_in_7_days,
+       round(100.0 * count(q.id) / count(*), 1) as pct
+from customers c
+left join quick q on q.id = c.id
+where c.signed_up_at >= date '2025-01-01' and c.signed_up_at < date '2026-01-01'
+group by 1
+order by 1;`,
+        mysql: `with quick as (
+  select distinct c.id
+  from customers c
+  join orders o
+    on o.customer_id = c.id
+   and o.created_at >= c.signed_up_at
+   and o.created_at < c.signed_up_at + interval 7 day
+)
+select cast(date_format(c.signed_up_at, '%Y-%m-01') as date) as month,
+       count(*) as signups,
+       count(q.id) as ordered_in_7_days,
+       round(100.0 * count(q.id) / count(*), 1) as pct
+from customers c
+left join quick q on q.id = c.id
+where c.signed_up_at >= '2025-01-01' and c.signed_up_at < '2026-01-01'
+group by month
+order by month;`,
+        mysqlNote: 'MySQL adds the week with + INTERVAL 7 DAY.',
+        explanation:
+          'First find the customers with an order in the window, then LEFT JOIN them to every sign-up: COUNT(q.id) counts only the matches. The window is >= the sign-up date and < a week later, so nothing is missed or counted twice at midnight; orders dated before the sign-up (the data has some) fall outside.',
+      },
+      {
+        approach: 'LEFT JOIN on the window + COUNT(DISTINCT)',
+        postgres: `select date_trunc('month', c.signed_up_at)::date as month,
+       count(distinct c.id) as signups,
+       count(distinct o.customer_id) as ordered_in_7_days,
+       round(100.0 * count(distinct o.customer_id) / count(distinct c.id), 1) as pct
+from customers c
+left join orders o
+  on o.customer_id = c.id
+ and o.created_at >= c.signed_up_at
+ and o.created_at < c.signed_up_at + 7
+where c.signed_up_at >= date '2025-01-01' and c.signed_up_at < date '2026-01-01'
+group by 1
+order by 1;`,
+        mysql: `select cast(date_format(c.signed_up_at, '%Y-%m-01') as date) as month,
+       count(distinct c.id) as signups,
+       count(distinct o.customer_id) as ordered_in_7_days,
+       round(100.0 * count(distinct o.customer_id) / count(distinct c.id), 1) as pct
+from customers c
+left join orders o
+  on o.customer_id = c.id
+ and o.created_at >= c.signed_up_at
+ and o.created_at < c.signed_up_at + interval 7 day
+where c.signed_up_at >= '2025-01-01' and c.signed_up_at < '2026-01-01'
+group by month
+order by month;`,
+        explanation: 'The window goes into the ON clause, so customers without such an order stay with NULLs; COUNT(DISTINCT) counts each customer once.',
+      },
+    ],
+    comparison: 'Same result. The CTE names the idea (who ordered in their first week); the single join is shorter.',
+    docs: [
+      { label: 'PostgreSQL: date arithmetic', url: PG + 'functions-datetime.html' },
+      { label: 'MySQL: date arithmetic with INTERVAL', url: MY + 'date-and-time-functions.html#function_date-add' },
+    ],
+  },
 ]

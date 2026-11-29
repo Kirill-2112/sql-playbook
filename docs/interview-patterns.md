@@ -47,6 +47,6 @@ A pattern counts once per source, however many of its problems the source has.
 ## The set
 
 Every pattern in at least half the sources (4 of 8) gets one exercise (two for gaps and islands, top N per group and duplicates); patterns in 3 sources get
-one each where we have a fitting verified exercise. Funnel and date windows have none yet (candidates for new
-exercises). Dropped from the first version: "the latest rows", "in one set, not the other", "above the average",
+one each. Funnel and date windows had no exercise, so two were written for this set: delivery-129 "The sign-up
+funnel" and delivery-130 "An order in the first week" (2026-11-29). Dropped from the first version: "the latest rows", "in one set, not the other", "above the average",
 the median, "every month, also the empty ones", "compare each row with its group".

@@ -21,6 +21,8 @@ export const INTERVIEW_IDS = [
   'northwind-157', // moving average (4)
   'northwind-025', // percentages and ratios (3)
   'delivery-116', // retention: did the cohort come back (3)
+  'delivery-130', // a date window: an order in the first 7 days (3)
+  'delivery-129', // a funnel, step by step (3)
   'sakila-028', // gaps and islands (8)
   'northwind-029', // gaps and islands, per customer (8)
   'northwind-026', // recursive hierarchy (3)

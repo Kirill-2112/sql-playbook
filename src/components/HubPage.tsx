@@ -3,7 +3,7 @@ import styled, { css } from 'styled-components'
 import { useCourse } from '../hooks/useCourse'
 import { useReference } from '../hooks/useReference'
 import { lessonDraft } from '../progress/lessonDraft'
-import { dueReviewKeys, pathProgress } from '../progress/path'
+import { pathProgress } from '../progress/path'
 import { localDate, useProgress } from '../progress/store'
 import { lessonSnippet } from '../utils/lessonSnippet'
 import { Mascot } from './Mascot'
@@ -12,7 +12,7 @@ import { WeekCard } from './WeekCard'
 
 /**
  * The home of the app. The guide says hello; the week shows the streak and today's goal; then the next lesson, with a
- * real query from it in the background; then the two other ways in, Practice and the Reference, as coloured tiles.
+ * real query from it in the background; then the two other ways in (missed tasks to review live in Practice), Practice and the Reference, as coloured tiles.
  */
 export function HubPage() {
   const course = useCourse()
@@ -22,7 +22,6 @@ export function HubPage() {
   if (!progress.onboarded) return <Navigate to="/welcome" replace />
 
   const units = course ? pathProgress(course, progress) : []
-  const due = course ? dueReviewKeys(course, progress.review).length : 0
   const unit = units.find((u) => u.skills.some((s) => s.status === 'current'))
   const next = unit?.skills.find((s) => s.status === 'current')
   const started = next ? next.completed > 0 || lessonDraft(next.nextLessonId) !== null : false
@@ -66,15 +65,6 @@ export function HubPage() {
           </Go>
         )}
       </Lessons>
-
-      {due > 0 && (
-        <Review to="/review">
-          <strong>
-            {due} task{due === 1 ? '' : 's'} to review
-          </strong>
-          <b>Review</b>
-        </Review>
-      )}
 
       <Pair>
         <Tile to="/practice" $tone="solve">
@@ -286,30 +276,4 @@ const Tile = styled(Link)<{ $tone: 'solve' | 'reference' }>`
       }
     `
   }}
-`
-
-const Review = styled(Link)`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.space.md};
-  padding: ${({ theme }) => theme.space.md};
-  border-radius: 18px;
-  border: 2px solid ${({ theme }) => theme.color.streak};
-  background: ${({ theme }) => theme.color.missSoft};
-  color: ${({ theme }) => theme.color.ink};
-  text-decoration: none;
-
-  strong {
-    flex: 1;
-  }
-
-  b {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    padding: 0 16px;
-    border-radius: ${({ theme }) => theme.radius.md};
-    background: ${({ theme }) => theme.color.missStrong};
-    color: ${({ theme }) => theme.color.surface};
-  }
 `

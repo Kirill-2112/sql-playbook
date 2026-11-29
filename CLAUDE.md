@@ -239,9 +239,9 @@ Audit of 2026-10-15:
   (`knownLevels` in the store, merged as a union; that level and all before it count as known, their skills
   stay open, the path's next step moves on). `/level-check` redirects to the path.
   Daily goal asked once on LessonComplete (`dailyGoalChosen`).
-  `/` is HubPage (2026-11-29: mascot greeting + ProfileButton, WeekCard (7 days with flames, streak, goal bar → /progress),
-  the lesson card with a faint query from the lesson (`lessonSnippet`), reviews, green Practice and orange Reference
-  tiles; no labs: they are stops on the path); the path moved to `/path` (tabs: Home, Lessons, Practice, Reference, Progress).
+  `/` is HubPage (2026-11-29: mascot greeting + ProfileButton, WeekCard (calendar week Mon–Sun: flames on days practised, a ring on today, future days empty; streak, goal bar → /progress),
+  the lesson card with a faint query from the lesson (`lessonSnippet`), green Practice and orange Reference
+  tiles; reviews ("Your mistakes") are at the top of /practice, not on home; no labs: they are stops on the path); the path moved to `/path` (tabs: Home, Lessons, Practice, Reference, Progress).
   Profile (`/profile`, ProfilePage; the round icon at the top right of home, an initial once signed in):
   the account card, then daily goal, dialect, reminders, reset, legal. `/settings` redirects there. Progress is only
   progress (streak, week chart once there is XP, numbers).

@@ -3,7 +3,9 @@ import styled from 'styled-components'
 import { LEVEL_NAMES, TOPICS } from '../content/topics'
 import type { Exercise, Level } from '../content/types'
 import { INTERVIEW, setExercises } from '../content/writeTrack'
+import { useCourse } from '../hooks/useCourse'
 import { useExercises } from '../hooks/useExercises'
+import { dueReviewKeys } from '../progress/path'
 import { useProgress } from '../progress/store'
 
 const LEVELS: Level[] = [1, 2, 3, 4, 5]
@@ -14,7 +16,10 @@ const LEVELS: Level[] = [1, 2, 3, 4, 5]
  */
 export function WriteTrackPage() {
   const loaded = useExercises()
-  const { written } = useProgress()
+  const course = useCourse()
+  const { written, review } = useProgress()
+  // Tasks missed in lessons come back here a day, then 2, 4 and 8 days later, until they stick.
+  const due = course ? dueReviewKeys(course, review).length : 0
 
   if (loaded.status !== 'ready') return <Muted>{loaded.status === 'error' ? 'The exercises could not be loaded.' : 'Loading…'}</Muted>
   const count = (list: Exercise[]) => ({ done: list.filter((e) => written[e.id]).length, total: list.length })
@@ -26,6 +31,18 @@ export function WriteTrackPage() {
         <h1>Practice</h1>
         <Lead>Write whole queries, like in an interview.</Lead>
       </header>
+
+      {due > 0 && (
+        <Mistakes to="/review">
+          <span>
+            <strong>Your mistakes</strong>
+            <small>
+              {due} task{due === 1 ? '' : 's'} to try again
+            </small>
+          </span>
+          <b>Review</b>
+        </Mistakes>
+      )}
 
       <Featured to={`/write/${INTERVIEW}`}>
         <span>
@@ -116,6 +133,45 @@ const Featured = styled(Link)`
     font-size: ${({ theme }) => theme.size.sm};
     line-height: 1.45;
     opacity: 0.9;
+  }
+`
+
+// Missed lesson tasks due again: orange, like the streak, so it reads as "keep it up", not as an error.
+const Mistakes = styled(Link)`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.space.md};
+  padding: ${({ theme }) => theme.space.md};
+  border-radius: ${({ theme }) => theme.radius.lg};
+  border: 2px solid ${({ theme }) => theme.color.streak};
+  background: ${({ theme }) => theme.color.missSoft};
+  color: ${({ theme }) => theme.color.ink};
+  text-decoration: none;
+
+  > span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: ${({ theme }) => theme.size.lg};
+  }
+
+  small {
+    font-size: ${({ theme }) => theme.size.sm};
+    color: ${({ theme }) => theme.color.muted};
+  }
+
+  b {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px;
+    border-radius: ${({ theme }) => theme.radius.md};
+    background: ${({ theme }) => theme.color.missStrong};
+    color: ${({ theme }) => theme.color.surface};
   }
 `
 

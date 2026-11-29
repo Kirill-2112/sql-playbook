@@ -41,7 +41,7 @@ function ReviewSession({ course, onFinish }: { course: Course; onFinish: (result
     )
   }
 
-  return <LessonPlayer title="Review" tasks={tasks} onFinish={onFinish} exitTo="/" />
+  return <LessonPlayer title="Review" tasks={tasks} onFinish={onFinish} exitTo="/practice" />
 }
 
 const Empty = styled.main`

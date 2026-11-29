@@ -6,23 +6,29 @@ const WEEKDAY = new Intl.DateTimeFormat('en', { weekday: 'short' })
 
 const FLAME = 'M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9z'
 
-/** The last seven days as circles (a flame on each day practised), the streak, and today's XP against the goal. */
+/**
+ * This calendar week, Monday to Sunday, as circles: a flame on each day practised, a ring on today, days still to
+ * come left empty. Then the streak and today's XP against the goal.
+ */
 export function WeekCard() {
   const progress = useProgress()
   const days = streak(progress.days)
   const today = progress.days[localDate()] ?? 0
   const share = Math.min(1, today / progress.dailyGoal)
+  const now = new Date()
+  const todayIndex = (now.getDay() + 6) % 7 // Monday = 0
   const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() - (6 - i))
-    return { key: localDate(d), label: i === 6 ? 'Today' : WEEKDAY.format(d), active: (progress.days[localDate(d)] ?? 0) > 0, today: i === 6 }
+    const d = new Date(now)
+    d.setDate(d.getDate() + i - todayIndex)
+    const when = i < todayIndex ? 'past' : i === todayIndex ? 'today' : 'future'
+    return { key: localDate(d), label: when === 'today' ? 'Today' : WEEKDAY.format(d), active: (progress.days[localDate(d)] ?? 0) > 0, when } as const
   })
 
   return (
     <Card to="/progress" aria-label={`${days}-day streak; today ${today} of ${progress.dailyGoal} XP`}>
       <Days aria-hidden="true">
         {week.map((d) => (
-          <Day key={d.key} $active={d.active} $today={d.today}>
+          <Day key={d.key} $active={d.active} $when={d.when}>
             <i>
               {d.active && (
                 <svg width="18" height="18" viewBox="0 0 24 24">
@@ -66,14 +72,14 @@ const Days = styled.div`
   margin-bottom: ${({ theme }) => theme.space.xs};
 `
 
-const Day = styled.span<{ $active: boolean; $today: boolean }>`
+const Day = styled.span<{ $active: boolean; $when: 'past' | 'today' | 'future' }>`
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   font-size: ${({ theme }) => theme.size.xs};
-  font-weight: ${({ $today }) => ($today ? 700 : 400)};
-  color: ${({ theme, $today }) => ($today ? theme.color.ink : theme.color.muted)};
+  font-weight: ${({ $when }) => ($when === 'today' ? 700 : 400)};
+  color: ${({ theme, $when }) => ($when === 'today' ? theme.color.ink : theme.color.muted)};
 
   i {
     width: 36px;
@@ -81,10 +87,13 @@ const Day = styled.span<{ $active: boolean; $today: boolean }>`
     display: grid;
     place-items: center;
     border-radius: 50%;
-    /* Today is a ring with the flame inside; days practised before are filled orange; the rest grey. */
-    background: ${({ theme, $active, $today }) => ($today ? theme.color.surface : $active ? theme.color.streak : theme.color.locked)};
-    box-shadow: ${({ theme, $today }) => ($today ? `inset 0 0 0 3px ${theme.color.streak}` : 'none')};
-    color: ${({ theme, $today }) => ($today ? theme.color.streak : theme.color.surface)};
+    /* Days practised: filled orange. Today: an orange ring (the flame inside once practised). Days missed: grey.
+       Days to come: an empty outline. */
+    background: ${({ theme, $active, $when }) =>
+      $when === 'today' || $when === 'future' ? theme.color.surface : $active ? theme.color.streak : theme.color.locked};
+    box-shadow: inset 0 0 0 ${({ theme, $when }) =>
+      $when === 'today' ? `3px ${theme.color.streak}` : $when === 'future' ? `2px ${theme.color.line}` : `0 transparent`};
+    color: ${({ theme, $when }) => ($when === 'today' ? theme.color.streak : theme.color.surface)};
   }
 `
 

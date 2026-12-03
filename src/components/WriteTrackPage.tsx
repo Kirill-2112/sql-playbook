@@ -27,10 +27,15 @@ export function WriteTrackPage() {
 
   return (
     <Page>
-      <header>
-        <h1>Practice</h1>
-        <Lead>Write whole queries, like in an interview.</Lead>
-      </header>
+      <h1>Practice</h1>
+
+      <Featured to={`/write/${INTERVIEW}`}>
+        <span>
+          <strong>Interview patterns</strong>
+          <small>The patterns most interview guides repeat</small>
+        </span>
+        <Count done={interview.done} total={interview.total} />
+      </Featured>
 
       {due > 0 && (
         <Mistakes to="/review">
@@ -43,14 +48,6 @@ export function WriteTrackPage() {
           <b>Review</b>
         </Mistakes>
       )}
-
-      <Featured to={`/write/${INTERVIEW}`}>
-        <span>
-          <strong>Interview patterns</strong>
-          <small>The patterns most interview guides repeat</small>
-        </span>
-        <Count done={interview.done} total={interview.total} />
-      </Featured>
 
       {LEVELS.map((level) => (
         <Section key={level} aria-labelledby={`write-level-${level}`}>
@@ -97,11 +94,6 @@ const Page = styled.div`
   gap: ${({ theme }) => theme.space.lg};
   max-width: 640px;
   margin: 0 auto;
-`
-
-const Lead = styled.p`
-  margin-top: ${({ theme }) => theme.space.xs};
-  color: ${({ theme }) => theme.color.muted};
 `
 
 const Muted = styled.p`

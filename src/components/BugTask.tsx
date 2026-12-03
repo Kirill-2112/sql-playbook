@@ -24,9 +24,8 @@ export function BugTask({ task, onDone }: { task: Bug; onDone: (correct: boolean
   return (
     <>
       <Body>
-        <Kind>Find the bug</Kind>
-        <Question>One line of this query is wrong. Tap it.</Question>
-        <Context>The query should answer: {task.prompt}</Context>
+        <Kind>Find the bug · tap the wrong line</Kind>
+        <Question>{task.prompt}</Question>
         <Lines role="radiogroup" aria-label="Lines of the query" onKeyDown={onRadioGroupKeyDown}>
           {task.lines.map((line, i) => (
             <Line
@@ -84,10 +83,6 @@ const Question = styled.h1`
   line-height: 1.35;
 `
 
-const Context = styled.p`
-  font-size: ${({ theme }) => theme.size.sm};
-  color: ${({ theme }) => theme.color.muted};
-`
 
 const Lines = styled.div`
   display: flex;

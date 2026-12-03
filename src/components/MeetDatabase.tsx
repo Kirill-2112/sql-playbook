@@ -48,8 +48,7 @@ export function MeetDatabase({ dataset, onStart }: { dataset: DatasetId; onStart
         </Tables>
         {total > SHOWN && (
           <Note>
-            And {total - SHOWN} more table{total - SHOWN === 1 ? '' : 's'}: the full diagram is on the dataset page, under
-            Practice → All exercises.
+            And {total - SHOWN} more table{total - SHOWN === 1 ? '' : 's'}: tap Database in any task to see them all.
           </Note>
         )}
       </Body>

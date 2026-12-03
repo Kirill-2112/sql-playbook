@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 import { DAILY_GOALS, setDailyGoal, useProgress } from '../progress/store'
 import { onRadioGroupKeyDown, radioTabIndex } from '../utils/radioGroup'
+import { Mascot } from './Mascot'
 
 interface Props {
   /** The heading: "Lesson complete", or what the session was ("Review complete"…). */
@@ -29,10 +30,7 @@ export function LessonComplete({ heading, line, to, xp, correct, total, streak, 
   const picked = DAILY_GOALS[pick]!
   return (
     <Wrap>
-      <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
-        <Circle cx="48" cy="48" r="44" />
-        <Check d="m30 49 12 12 25-26" />
-      </svg>
+      <Mascot size={96} />
       <h1>{heading}</h1>
       {line && <p>{line}</p>}
       {goalReached && (
@@ -56,7 +54,7 @@ export function LessonComplete({ heading, line, to, xp, correct, total, streak, 
           </strong>
         </Stat>
       </Stats>
-      {correct < total && <p>Missed tasks come back in Review tomorrow.</p>}
+      {correct < total && <p>Your mistakes come back tomorrow in Practice.</p>}
       {ask && (
         <Ask>
           <h2 id="daily-goal">How much a day?</h2>
@@ -100,17 +98,7 @@ const Wrap = styled.main`
   }
 `
 
-const Circle = styled.circle`
-  fill: ${({ theme }) => theme.color.goodSoft};
-`
 
-const Check = styled.path`
-  fill: none;
-  stroke: ${({ theme }) => theme.color.good};
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-`
 
 const Goal = styled.p`
   width: 100%;

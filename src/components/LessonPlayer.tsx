@@ -120,7 +120,7 @@ export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, 
       <Screen>
         <LessonComplete
           heading={ending?.heading ?? 'Lesson complete'}
-          line={ending ? ending.line : `${title} is one step closer to second nature.`}
+          line={ending ? ending.line : lessonStep ? `${title} · lesson ${lessonStep.replace('/', ' of ')}` : title}
           to={exitTo}
           xp={earned ?? 0}
           correct={firstTry.size}
@@ -162,10 +162,6 @@ export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, 
           <Bar role="progressbar" aria-label="Progress" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={step}>
             <Fill style={{ width: `${(100 * step) / queue.length}%` }} />
           </Bar>
-          <Count>
-            {lessonStep && <b>{lessonStep}</b>}
-            <span>{title}</span>
-          </Count>
           {/* The database of the current task: schema, tables and rows, one tap away in every task. */}
           {!meet && current && <DatabaseButton exerciseId={current.task.exerciseId} />}
         </Top>

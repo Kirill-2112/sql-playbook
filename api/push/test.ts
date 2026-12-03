@@ -10,7 +10,7 @@ export function POST(request: Request): Promise<Response> {
     if (limited) return limited
     const sub = await findSubscription(endpoint(await readJson(request)))
     if (!sub) return json({ error: 'Not subscribed' }, 404)
-    const result = await sendPush(sub, { title: 'Reminders are on', body: `You will hear from SQL Playbook at ${sub.remind_at}.` }, vapid())
+    const result = await sendPush(sub, { title: 'Reminders are on', body: `You will hear from SQL Ladder at ${sub.remind_at}.` }, vapid())
     if (result.gone) await deleteSubscription(sub.endpoint)
     return json({ ok: result.status < 300, status: result.status }, result.status < 300 ? 200 : 502)
   })

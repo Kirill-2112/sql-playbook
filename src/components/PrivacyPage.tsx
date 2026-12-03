@@ -2,14 +2,14 @@ import { Link } from 'react-router-dom'
 import { CONTACT_EMAIL, COUNTRY, OWNER, SITE } from '../content/legal'
 import { LegalPage } from './LegalPage'
 
-// What SQL Playbook stores, where, for how long, and how to get it deleted. Keep it in step with the code:
+// What SQL Ladder stores, where, for how long, and how to get it deleted. Keep it in step with the code:
 // localStorage (src/progress), reminders (api/push, supabase/push_subscriptions.sql), accounts (src/progress/account.ts).
 export function PrivacyPage() {
   const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        SQL Playbook ({SITE}) is run by {OWNER}, {COUNTRY} (“I”, “me”). This page explains what the app stores about
+        SQL Ladder ({SITE}) is run by {OWNER}, {COUNTRY} (“I”, “me”). This page explains what the app stores about
         you, why, where it is kept, and how to have it deleted. Questions: {mail}.
       </p>
 
@@ -99,7 +99,7 @@ export function PrivacyPage() {
       </p>
 
       <h2>Children</h2>
-      <p>SQL Playbook is not meant for children under 13, and I do not knowingly collect their data.</p>
+      <p>SQL Ladder is not meant for children under 13, and I do not knowingly collect their data.</p>
 
       <h2>Changes</h2>
       <p>If this policy changes, the new version appears here with a new date. Important changes are also shown in the app.</p>

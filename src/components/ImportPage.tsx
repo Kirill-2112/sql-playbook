@@ -32,7 +32,7 @@ export function ImportPage() {
         This link carries {lessons} finished lesson{lessons === 1 ? '' : 's'} and {incoming.xp} XP from
         kirill-2112.github.io. It is added to what you have here; nothing is removed.
       </p>
-      <p>Only continue if you opened this link yourself from SQL Playbook’s “Move my progress” button.</p>
+      <p>Only continue if you opened this link yourself from the old address’s “Move my progress” button.</p>
       <Actions>
         <Primary
           type="button"

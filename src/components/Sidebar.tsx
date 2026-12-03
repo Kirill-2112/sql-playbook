@@ -6,7 +6,7 @@ export function Sidebar() {
   return (
     <Aside>
       <Brand to="/">
-        SQL <span>Playbook</span>
+        SQL <span>Ladder</span>
       </Brand>
 
       {/* The same places, in the same order, as the tabs on a phone, plus the profile. */}

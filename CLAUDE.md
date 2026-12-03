@@ -1,4 +1,9 @@
-# SQL Playbook — notes for Claude
+# SQL Ladder (formerly SQL Playbook) — notes for Claude
+
+The app is called SQL Ladder since 2026-12-03 (the trademark search found no "SQL Ladder" mark in the US or WIPO
+Brand Database, but live LADDER marks in classes 9/41, e.g. the Ladder fitness app; registering our own mark needs a lawyer). Everything technical keeps `sql-playbook`:
+the repo, localStorage keys (`sql-playbook.*`, renaming them would wipe progress), the iOS bundle id
+`com.kirillabs.sqlplaybook`, the Vercel/Supabase projects and the domain.
 
 SQL practice site: exercises on real sample databases, often with several solutions compared side by side, each with a
 MySQL version. PostgreSQL 18 runs in the browser (PGlite); MySQL 8.4 versions are verified ahead of time.

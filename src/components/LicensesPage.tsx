@@ -20,7 +20,7 @@ export function LicensesPage() {
         <Eyebrow>About</Eyebrow>
         <h1>Licenses and credits</h1>
         <p>
-          SQL Playbook is built on open datasets and open-source software. Here is every one of them, with its license
+          SQL Ladder is built on open datasets and open-source software. Here is every one of them, with its license
           and the notice it asks to be shown.
         </p>
       </Header>

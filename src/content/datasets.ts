@@ -72,7 +72,7 @@ export const DATASETS: Record<DatasetId, DatasetMeta> = {
     license: 'Own data',
     source: { label: 'src/db/seed.ts', url: 'https://github.com/Kirill-2112/sql-playbook/blob/main/src/db/seed.ts' },
     attribution:
-      'Synthetic data made for SQL Playbook; names, places and orders are random and do not describe real people or businesses. PostgreSQL generates it in the browser; the MySQL copy used for verification is built from the same rows.',
+      'Synthetic data made for SQL Ladder; names, places and orders are random and do not describe real people or businesses. PostgreSQL generates it in the browser; the MySQL copy used for verification is built from the same rows.',
   },
   airlines: {
     id: 'airlines',

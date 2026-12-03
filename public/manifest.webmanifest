@@ -1,6 +1,6 @@
 {
-  "name": "SQL Playbook",
-  "short_name": "SQL Playbook",
+  "name": "SQL Ladder",
+  "short_name": "SQL Ladder",
   "description": "Learn SQL a few minutes a day: short lessons on real databases, checked on PostgreSQL and MySQL.",
   "start_url": "./",
   "scope": "./",

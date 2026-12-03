@@ -16,8 +16,8 @@ export const stringEntries: ReferenceEntry[] = [
     mysql: "concat(first_name, ' ', last_name)",
     mysqlNote: "MySQL's CONCAT returns NULL if any argument is NULL, unlike PostgreSQL's. Wrap nullable parts in COALESCE.",
     example: {
-      postgres: `select 'SQL' || ' ' || 'Playbook' as joined, concat('a', 'b', 'c') as abc;`,
-      mysql: `select concat('SQL', ' ', 'Playbook') as joined, concat('a', 'b', 'c') as abc;`,
+      postgres: `select 'SQL' || ' ' || 'Ladder' as joined, concat('a', 'b', 'c') as abc;`,
+      mysql: `select concat('SQL', ' ', 'Ladder') as joined, concat('a', 'b', 'c') as abc;`,
     },
     match: '\\|\\||\\bconcat\\s*\\(',
     docs: [

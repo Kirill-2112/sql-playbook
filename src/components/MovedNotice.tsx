@@ -19,7 +19,7 @@ export function MovedNotice() {
   return (
     <Notice role="note">
       <span>
-        SQL Playbook has moved to <a href={NEW_HOME}>sql.kirillabs.com</a>, with accounts and daily reminders.
+        SQL Playbook is now SQL Ladder, at <a href={NEW_HOME}>sql.kirillabs.com</a>, with accounts and daily reminders.
         {hasProgress && ' Your progress here stays in this browser unless you take it along.'}
       </span>
       <a href={hasProgress ? `${NEW_HOME}#/import/${encodeProgress()}` : NEW_HOME}>{hasProgress ? 'Move my progress' : 'Open the new address'}</a>

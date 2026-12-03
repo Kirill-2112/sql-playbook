@@ -106,7 +106,7 @@ The part used here (major leagues only, without the Negro Leagues data licensed 
     title: 'Delivery',
     license: 'Own data',
     url: 'https://github.com/Kirill-2112/sql-playbook/blob/main/src/db/seed.ts',
-    text: 'Synthetic data made for SQL Playbook. Names, places and orders are random and do not describe real people or businesses.',
+    text: 'Synthetic data made for SQL Ladder. Names, places and orders are random and do not describe real people or businesses.',
   },
 }
 

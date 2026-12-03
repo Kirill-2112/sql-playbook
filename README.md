@@ -1,4 +1,6 @@
-# SQL Playbook
+# SQL Ladder
+
+(Formerly SQL Playbook; the repository, storage keys and app id keep the old name.)
 
 Start from the problem, not the syntax.
 

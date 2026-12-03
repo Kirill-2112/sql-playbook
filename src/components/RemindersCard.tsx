@@ -8,7 +8,7 @@ const APP_URL = 'https://sql.kirillabs.com/'
 
 const WHY_NOT: Record<Exclude<ReminderSupport, { ok: true }>['reason'], string> = {
   unsupported: 'This browser cannot show reminders. Try Chrome, Edge, Firefox or Safari.',
-  'install-first': 'On iPhone and iPad, reminders work once SQL Playbook is on the Home Screen: tap Share → Add to Home Screen, then open it from there.',
+  'install-first': 'On iPhone and iPad, reminders work once SQL Ladder is on the Home Screen: tap Share → Add to Home Screen, then open it from there.',
   'other-site': '',
   blocked: 'Notifications are blocked for this site. Allow them in the browser’s site settings, then come back.',
 }

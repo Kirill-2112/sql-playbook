@@ -1,4 +1,4 @@
-// Service worker: makes SQL Playbook installable and fast on repeat visits, and lets lessons run offline once the
+// Service worker: makes SQL Ladder installable and fast on repeat visits, and lets lessons run offline once the
 // needed files have been loaded. Files with a hash in their name never change, so they are served from the cache;
 // everything else (the page, datasets, the manifest) comes from the network when possible, the cache otherwise.
 // It also shows the daily reminders the server sends (api/push) and opens the app when one is tapped.

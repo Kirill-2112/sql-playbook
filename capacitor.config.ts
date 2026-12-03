@@ -4,7 +4,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 // ios/App. appId is the bundle id registered with Apple; it cannot change once the app is in App Store Connect.
 const config: CapacitorConfig = {
   appId: 'com.kirillabs.sqlplaybook',
-  appName: 'SQL Playbook',
+  appName: 'SQL Ladder',
   webDir: 'dist-ios',
   ios: {
     // The pages handle the notch and home indicator themselves (env(safe-area-inset-*), viewport-fit=cover).

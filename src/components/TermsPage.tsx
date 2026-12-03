@@ -2,19 +2,19 @@ import { Link } from 'react-router-dom'
 import { CONTACT_EMAIL, COUNTRY, OWNER, SITE } from '../content/legal'
 import { LegalPage } from './LegalPage'
 
-// The rules for using SQL Playbook. Plain language; reviewed by the owner before any paid plan starts.
+// The rules for using SQL Ladder. Plain language; reviewed by the owner before any paid plan starts.
 export function TermsPage() {
   const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
   return (
     <LegalPage title="Terms of Use">
       <p>
-        These terms apply to SQL Playbook ({SITE}), run by {OWNER}, {COUNTRY}. By using the app you agree to them. If you
+        These terms apply to SQL Ladder ({SITE}), run by {OWNER}, {COUNTRY}. By using the app you agree to them. If you
         do not agree, please do not use it. Questions: {mail}.
       </p>
 
       <h2>The service</h2>
       <p>
-        SQL Playbook teaches SQL with lessons and exercises on sample databases that run in your browser. It is free to use
+        SQL Ladder teaches SQL with lessons and exercises on sample databases that run in your browser. It is free to use
         today. If paid plans are introduced, their price and what they include will be shown clearly before you pay, and
         nothing you have already learned will be taken away without notice.
       </p>
@@ -47,7 +47,7 @@ export function TermsPage() {
 
       <h2>No guarantee</h2>
       <p>
-        Every solution is checked on PostgreSQL and MySQL before it is published, but SQL Playbook is a learning tool. It
+        Every solution is checked on PostgreSQL and MySQL before it is published, but SQL Ladder is a learning tool. It
         is provided “as is”, without warranties, and may change or be unavailable at times. Do not rely on it for
         decisions about real production systems without checking for yourself.
       </p>

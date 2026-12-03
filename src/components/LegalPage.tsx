@@ -2,11 +2,13 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import styled from 'styled-components'
 import { LEGAL_UPDATED } from '../content/legal'
+import { BackButton } from './BackButton'
 
 // The frame shared by the Privacy Policy and the Terms of Use: title, date, readable text width, links between them.
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Page>
+      <BackButton to="/profile" label="Back to profile" />
       <header>
         <Eyebrow>About</Eyebrow>
         <h1>{title}</h1>

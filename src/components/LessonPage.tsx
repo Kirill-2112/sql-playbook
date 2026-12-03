@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
 import { useCourse } from '../hooks/useCourse'
 import { useExplanations } from '../hooks/useExplanations'
 import { findLesson } from '../progress/path'
@@ -12,6 +12,9 @@ export function LessonPage() {
   const course = useCourse()
   const explanations = useExplanations()
   const found = course ? findLesson(course, lessonId) : null
+  // Leaving goes back where the lesson was started: home passes its address, the path is the default.
+  const from = (useLocation().state as { from?: string } | null)?.from
+  const exitTo = from?.startsWith('/') ? from : '/path'
 
   const tasks = useMemo<PlayerTask[]>(
     () => found?.lesson.tasks.map((task, i) => ({ key: `${found.lesson.id}#${i}`, task })) ?? [],
@@ -43,6 +46,7 @@ export function LessonPage() {
       onFinish={finish}
       intro={cards?.length ? { cards, kind: `Level ${lesson.level} · ${skill.name}` } : undefined}
       resumeKey={lesson.id}
+      exitTo={exitTo}
     />
   )
 }

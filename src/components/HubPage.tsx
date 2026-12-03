@@ -60,7 +60,7 @@ export function HubPage() {
         </Head>
         {snippet.length > 0 && <Code aria-hidden="true">{snippet.join('\n')}</Code>}
         {next && (
-          <Go to={`/learn/${next.nextLessonId}`} aria-label={`${started ? 'Continue' : 'Start'}: ${next.skill.name}`}>
+          <Go to={`/learn/${next.nextLessonId}`} state={{ from: '/' }} aria-label={`${started ? 'Continue' : 'Start'}: ${next.skill.name}`}>
             {started ? 'Continue' : 'Start'}
           </Go>
         )}

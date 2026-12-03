@@ -50,10 +50,15 @@ export function LearnPage() {
                         <path d="m5 12 5 5 9-10" />
                       </svg>
                     )}
+                    {tone(unit) === 'skipped' && (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m5 6 6 6-6 6M13 6l6 6-6 6" />
+                      </svg>
+                    )}
                     {unit.done === unit.skills.length
                       ? 'Done'
                       : unit.known
-                        ? 'Skipped'
+                        ? `Skipped · ${unit.done} of ${unit.skills.length} skills done`
                         : unit.unlocked
                           ? `${unit.done} of ${unit.skills.length} skills done`
                           : `${unit.skills.length} skills`}
@@ -128,12 +133,21 @@ const Unit = styled.section`
   gap: ${({ theme }) => theme.space.lg};
 `
 
-type Tone = 'now' | 'done' | 'ahead'
+type Tone = 'now' | 'done' | 'skipped' | 'ahead'
 
-// Blue: the level being learned. Green: finished or skipped. White, dashed: still ahead.
+// Blue: the level being learned. Green: every skill done. White: skipped with "Jump here" (open, but not done, so it
+// must not look finished). White, dashed: still ahead.
 function tone(unit: { unlocked: boolean; known: boolean; done: number; skills: unknown[] }): Tone {
-  if (unit.known || unit.done === unit.skills.length) return 'done'
+  if (unit.done === unit.skills.length) return 'done'
+  if (unit.known) return 'skipped'
   return unit.unlocked ? 'now' : 'ahead'
+}
+
+const HEADER: Record<Tone, { fill: 'surface' | 'good' | 'accent'; ink: 'ink' | 'surface'; edge: 'lockedStrong' | 'good' | 'accent'; style: string }> = {
+  now: { fill: 'accent', ink: 'surface', edge: 'accent', style: 'solid' },
+  done: { fill: 'good', ink: 'surface', edge: 'good', style: 'solid' },
+  skipped: { fill: 'surface', ink: 'ink', edge: 'lockedStrong', style: 'solid' },
+  ahead: { fill: 'surface', ink: 'ink', edge: 'lockedStrong', style: 'dashed' },
 }
 
 const UnitHeader = styled.header<{ $tone: Tone }>`
@@ -142,10 +156,9 @@ const UnitHeader = styled.header<{ $tone: Tone }>`
   gap: ${({ theme }) => theme.space.sm};
   padding: ${({ theme }) => theme.space.md};
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme, $tone }) => ($tone === 'ahead' ? theme.color.surface : $tone === 'done' ? theme.color.good : theme.color.accent)};
-  color: ${({ theme, $tone }) => ($tone === 'ahead' ? theme.color.ink : theme.color.surface)};
-  border: 2px ${({ $tone }) => ($tone === 'ahead' ? 'dashed' : 'solid')}
-    ${({ theme, $tone }) => ($tone === 'ahead' ? theme.color.lockedStrong : $tone === 'done' ? theme.color.good : theme.color.accent)};
+  background: ${({ theme, $tone }) => theme.color[HEADER[$tone].fill]};
+  color: ${({ theme, $tone }) => theme.color[HEADER[$tone].ink]};
+  border: 2px ${({ $tone }) => HEADER[$tone].style} ${({ theme, $tone }) => theme.color[HEADER[$tone].edge]};
 
   h2 {
     flex: 1;

@@ -18,7 +18,7 @@ export function LabPage() {
   const [step, setStep] = useState(-1)
   const [right, setRight] = useState(0)
   const [xp, setXp] = useState<number | null>(null)
-  if (!lab) return <Navigate to="/" replace />
+  if (!lab) return <Navigate to="/path" replace />
 
   const solved = progress.labs[lab.id] ?? []
   const total = lab.steps.length
@@ -27,7 +27,7 @@ export function LabPage() {
     return (
       <Screen>
         <Top>
-          <Close to="/">← Back</Close>
+          <Close to="/path">← Back</Close>
         </Top>
         <Body>
           <Kind>
@@ -61,7 +61,7 @@ export function LabPage() {
           <Kind>Lab finished · {xp ?? 0} XP</Kind>
           <h1>What we learned</h1>
           <Story>{lab.conclusion}</Story>
-          <Primary as={Link} to="/">
+          <Primary as={Link} to="/path">
             Back to the path
           </Primary>
         </Body>
@@ -73,7 +73,7 @@ export function LabPage() {
   return (
     <Screen>
       <Top>
-        <Close to="/" aria-label="Leave the lab">
+        <Close to="/path" aria-label="Leave the lab">
           ✕
         </Close>
         <Bar role="progressbar" aria-label="Lab progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step}>

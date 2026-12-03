@@ -16,7 +16,7 @@ export function ProfilePage() {
 
   return (
     <Page>
-      <BackButton to="/" label="Back to home" />
+      <BackButton to={progress.onboarded ? '/' : '/welcome'} label="Back" />
       <h1>Profile</h1>
 
       <AccountCard />

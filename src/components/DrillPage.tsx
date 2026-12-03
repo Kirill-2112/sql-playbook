@@ -23,5 +23,5 @@ export function DrillPage() {
 
   if (!data) return <Screen>Loading…</Screen>
   if (!entry || tasks.length === 0) return <Navigate to="/reference" replace />
-  return <LessonPlayer title={entryName(entry, dialect)} tasks={tasks} onFinish={finish} exitTo={`/reference/${entry.id}`} />
+  return <LessonPlayer title={entryName(entry, dialect)} tasks={tasks} onFinish={finish} exitTo={`/reference/${entry.id}`} ending={{ heading: 'Practice complete' }} />
 }

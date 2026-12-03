@@ -32,5 +32,5 @@ export function WriteSessionPage() {
   if (loaded.status === 'error') return <Navigate to="/practice" replace />
   if (!tasks) return <Screen>Loading…</Screen>
   if (tasks.length === 0) return <Navigate to="/practice" replace />
-  return <LessonPlayer title={setName(set)} tasks={tasks} onTaskDone={taskDone} onFinish={finish} exitTo="/practice" />
+  return <LessonPlayer title={setName(set)} tasks={tasks} onTaskDone={taskDone} onFinish={finish} exitTo="/practice" ending={{ heading: 'Session complete' }} />
 }

@@ -1,9 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import styled from 'styled-components'
-import { DATASETS, DATASET_IDS } from '../content/datasets'
-import { situations } from '../content/situations'
 import { DatabaseStatusBadge } from './DatabaseStatusBadge'
-import { LABS } from '../content/labs'
 
 export function Sidebar() {
   return (
@@ -12,53 +9,16 @@ export function Sidebar() {
         SQL <span>Playbook</span>
       </Brand>
 
+      {/* The same places, in the same order, as the tabs on a phone, plus the profile. */}
       <Section>
-        <SectionTitle>Learn</SectionTitle>
         <Link to="/" end>
           Home
         </Link>
         <Link to="/path">Lessons</Link>
+        <Link to="/practice">Practice</Link>
         <Link to="/reference">Reference</Link>
         <Link to="/progress">Progress</Link>
         <Link to="/profile">Profile</Link>
-        <Link to="/practice">Practice</Link>
-      </Section>
-
-      <Section>
-        <SectionTitle>Practice</SectionTitle>
-        <Link to="/exercises" end>
-          All exercises
-        </Link>
-        <Link to="/overview">Overview of the datasets</Link>
-        {DATASET_IDS.map((id) => (
-          <Link key={id} to={`/datasets/${id}`}>
-            {DATASETS[id].name}
-          </Link>
-        ))}
-      </Section>
-
-      <Section>
-        <SectionTitle>Situations</SectionTitle>
-        {situations.map((s) => (
-          <Link key={s.slug} to={`/situations/${s.slug}`}>
-            {s.title}
-          </Link>
-        ))}
-      </Section>
-
-      <Section>
-        <SectionTitle>Labs</SectionTitle>
-        {LABS.map((lab) => (
-          <Link key={lab.id} to={`/labs/${lab.id}`}>
-            {lab.title}
-          </Link>
-        ))}
-        <Link to="/index-lab">Index Lab</Link>
-      </Section>
-
-      <Section>
-        <SectionTitle>Reference</SectionTitle>
-        <Link to="/reference">Functions &amp; keywords</Link>
       </Section>
 
       <Section>

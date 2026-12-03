@@ -5,7 +5,12 @@ import { DAILY_GOALS, setDailyGoal, useProgress } from '../progress/store'
 import { onRadioGroupKeyDown, radioTabIndex } from '../utils/radioGroup'
 
 interface Props {
-  skillName: string
+  /** The heading: "Lesson complete", or what the session was ("Review complete"…). */
+  heading: string
+  /** One line under the heading, or nothing. */
+  line?: string
+  /** Where Continue leads: back where the session was started. */
+  to: string
   xp: number
   correct: number
   total: number
@@ -15,7 +20,7 @@ interface Props {
   today: number
 }
 
-export function LessonComplete({ skillName, xp, correct, total, streak, goal, today }: Props) {
+export function LessonComplete({ heading, line, to, xp, correct, total, streak, goal, today }: Props) {
   const goalReached = xp > 0 && today >= goal && today - xp < goal
   const accuracy = Math.round((100 * correct) / Math.max(total, 1))
   // The daily goal is asked once, after the first lesson: now "XP" means something.
@@ -28,8 +33,8 @@ export function LessonComplete({ skillName, xp, correct, total, streak, goal, to
         <Circle cx="48" cy="48" r="44" />
         <Check d="m30 49 12 12 25-26" />
       </svg>
-      <h1>Lesson complete</h1>
-      <p>{skillName} is one step closer to second nature.</p>
+      <h1>{heading}</h1>
+      {line && <p>{line}</p>}
       {goalReached && (
         <Goal>
           Daily goal reached: {today} of {goal} XP today
@@ -66,7 +71,7 @@ export function LessonComplete({ skillName, xp, correct, total, streak, goal, to
           <p>{picked.about}</p>
         </Ask>
       )}
-      <Primary to="/path" onClick={() => ask && setDailyGoal(picked.xp)}>
+      <Primary to={to} onClick={() => ask && setDailyGoal(picked.xp)}>
         Continue
       </Primary>
     </Wrap>

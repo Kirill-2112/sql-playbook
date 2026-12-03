@@ -2,6 +2,7 @@ import styled from 'styled-components'
 import { useCourse } from '../hooks/useCourse'
 import { pathProgress } from '../progress/path'
 import { localDate, streak, useProgress } from '../progress/store'
+import { ProfileButton } from './ProfileButton'
 
 const WEEKDAY = new Intl.DateTimeFormat('en', { weekday: 'short' })
 
@@ -27,7 +28,10 @@ export function ProgressPage() {
 
   return (
     <Page>
-      <h1>Progress</h1>
+      <Head>
+        <h1>Progress</h1>
+        <ProfileButton />
+      </Head>
 
       <Card>
         <Streak>
@@ -92,6 +96,13 @@ const Page = styled.div`
   h2 {
     font-size: ${({ theme }) => theme.size.md};
   }
+`
+
+const Head = styled.header`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.space.md};
 `
 
 const Card = styled.section`

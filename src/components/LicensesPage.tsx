@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { DATASETS, DATASET_IDS } from '../content/datasets'
 import { DATASET_NOTICES, OTHER_NOTICES, SHARE_ALIKE, type PackageLicense } from '../content/licenses'
+import { BackButton } from './BackButton'
 import { NoticeBlock } from './NoticeBlock'
 
 export function LicensesPage() {
@@ -14,6 +15,7 @@ export function LicensesPage() {
 
   return (
     <Page>
+      <BackButton to="/profile" label="Back to profile" />
       <Header>
         <Eyebrow>About</Eyebrow>
         <h1>Licenses and credits</h1>

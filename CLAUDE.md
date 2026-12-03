@@ -247,8 +247,9 @@ Audit of 2026-10-15:
   the account card, then daily goal, dialect, reminders, reset, legal. `/settings` redirects there. Progress is only
   progress (streak, week chart once there is XP, numbers).
   The owner wants little text: one short line per item, no explanations under headings.
-- Path (2026-11-27): level headers are blue (being learned), green with a check (done, or skipped: "Skipped", with
-  "Undo skip" inside), white dashed (ahead, with a "Jump here" pill = `markLevelsKnown(level - 1)`). The current
+- Path (2026-11-27, 2026-12-03): level headers are blue (being learned), green with a check (every skill done), white
+  solid with » "Skipped · N of M skills done" (jumped over: open but not done, must never look finished; "Undo skip"
+  inside), white dashed (ahead, with a "Jump here" pill = `markLevelsKnown(level - 1)`). The current
   skill is the unfinished one worked on last (lesson `completedAt` or a draft's `at`), else the first unfinished;
   unfinished skills before it are "open". The mascot and the home card follow it.
 - Path (2026-11-26): only the current level is open (others fold, tap to open); skills zigzag with the name under
@@ -256,6 +257,12 @@ Audit of 2026-10-15:
   brush up on one topic); a skill done ahead shows as done. Labs (PathLab, green square) and a cup (PathTrophy) are
   stops at the end of each level. Mascot (own SVG, orange database cylinder) stands by the next skill (TrailPath).
   The owner rejected backgrounds behind the path (road, dots, grid, contours): keep it plain.
+- Navigation (2026-12-03, from the app map): leaving a full-screen session goes back where it started. LessonPlayer's
+  `exitTo` serves both ✕ and the end screen's Continue (`ending` sets its heading: Session/Review/Practice complete);
+  a lesson started from home gets `state.from = '/'`; labs return to /path; reviews to /practice; drills to the
+  entry. Legal pages and Licenses have a back arrow to /profile; Progress has the ProfileButton too. The desktop
+  sidebar lists the same places as the tabs plus Profile and About; the old screens (/overview, /exercises,
+  /datasets, /situations, /index-lab) are no longer in any menu (routes kept; keep or drop them is still open).
 - A lesson left halfway resumes where it was (`src/progress/lessonDraft.ts`, localStorage, this device only).
 - App map of every screen (to review in order): https://claude.ai/artifact/LWZwaYjfw43mPqARucJWog
 - iOS app (Capacitor 8, MIT): `capacitor.config.ts`, `ios/`, `src/platform.ts` (`NATIVE`, `API_ORIGIN`), `.env.ios`

@@ -35,13 +35,13 @@ function ReviewSession({ course, onFinish }: { course: Course; onFinish: (result
         <Empty>
           <h1>Nothing to review today</h1>
           <p>Tasks you miss in lessons come back here.</p>
-          <Link to="/">Back to home</Link>
+          <Link to="/practice">Back to Practice</Link>
         </Empty>
       </Screen>
     )
   }
 
-  return <LessonPlayer title="Review" tasks={tasks} onFinish={onFinish} exitTo="/practice" />
+  return <LessonPlayer title="Review" tasks={tasks} onFinish={onFinish} exitTo="/practice" ending={{ heading: 'Review complete' }} />
 }
 
 const Empty = styled.main`

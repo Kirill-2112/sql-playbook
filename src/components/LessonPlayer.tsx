@@ -35,8 +35,10 @@ interface Props {
   intro?: { cards: ExplainCard[]; kind: string }
   /** Called after every task, so progress is kept even if the session is left halfway. */
   onTaskDone?: (key: string, correct: boolean) => void
-  /** Where the close button leads (the path by default). */
+  /** Where the close button and the final Continue lead (the path by default): back where the session started. */
   exitTo?: string
+  /** The end screen's heading and line; a lesson gets "Lesson complete" and a line about its skill. */
+  ending?: { heading: string; line?: string }
   /** A lesson's id: the place reached is saved after every answer, and a lesson left halfway goes on from there. */
   resumeKey?: string
 }
@@ -45,7 +47,7 @@ interface Props {
  * Plays a list of tasks full screen: lessons, reviews and practice drills. A task answered wrongly comes back once
  * at the end (except a full query, which offers its own retry), so a session always ends on a right answer.
  */
-export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, onTaskDone, exitTo = '/path', resumeKey }: Props) {
+export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, onTaskDone, exitTo = '/path', ending, resumeKey }: Props) {
   const progress = useProgress()
   // A lesson left halfway starts where it was left, past the explanation already read.
   const [draft] = useState(() => (resumeKey ? lessonDraft(resumeKey, tasks.length) : null))
@@ -117,7 +119,9 @@ export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, 
     return (
       <Screen>
         <LessonComplete
-          skillName={title}
+          heading={ending?.heading ?? 'Lesson complete'}
+          line={ending ? ending.line : `${title} is one step closer to second nature.`}
+          to={exitTo}
           xp={earned ?? 0}
           correct={firstTry.size}
           total={tasks.length}

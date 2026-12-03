@@ -8,12 +8,13 @@ import { CodeBlock } from './CodeBlock'
 import { ExampleResult } from './ExampleResult'
 import { DRILL_SIZE } from './DrillPage'
 import { MysqlSupportPill } from './MysqlSupportPill'
+import { Loader } from './Loader'
 
 export function ReferenceEntryPage() {
   const { id } = useParams()
   const data = useReference()
   const { dialect } = useProgress()
-  if (data === null) return <Muted>Loading…</Muted>
+  if (data === null) return <Loader fill />
 
   const index = data.entries.findIndex((e) => e.id === id)
   const entry = data.entries[index]
@@ -196,6 +197,3 @@ const PagerLink = styled(Link)`
   }
 `
 
-const Muted = styled.p`
-  color: ${({ theme }) => theme.color.muted};
-`

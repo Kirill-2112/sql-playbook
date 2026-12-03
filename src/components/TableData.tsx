@@ -4,6 +4,7 @@ import type { SchemaTable } from '../content/schemas'
 import type { DatasetId } from '../content/types'
 import { runSandboxed, type QueryResult } from '../db/database'
 import { ResultTable } from './ResultTable'
+import { Loader } from './Loader'
 
 const PEEK_ROWS = 100
 
@@ -36,7 +37,7 @@ export function TableData({ dataset, table, query }: Props) {
   }, [dataset, table, select])
 
   return (
-    <>{error ? <Note>{error}</Note> : result ? <ResultTable result={result} meta={false} /> : <Note>Loading the data…</Note>}</>
+    <>{error ? <Note>{error}</Note> : result ? <ResultTable result={result} meta={false} /> : <Loader size={40} label="Loading the data" />}</>
   )
 }
 

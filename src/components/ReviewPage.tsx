@@ -6,6 +6,7 @@ import type { Course } from '../content/types'
 import { dueReviewKeys, reviewTask } from '../progress/path'
 import { recordReview, useProgress } from '../progress/store'
 import { LessonPlayer, Screen, type PlayerTask } from './LessonPlayer'
+import { Loader } from './Loader'
 
 const SESSION = 8
 
@@ -13,7 +14,7 @@ const SESSION = 8
 export function ReviewPage() {
   const course = useCourse()
   const finish = useCallback((results: { key: string; correct: boolean }[]) => recordReview(results), [])
-  if (!course) return <Screen>Loading…</Screen>
+  if (!course) return <Screen><Loader fill /></Screen>
   return <ReviewSession course={course} onFinish={finish} />
 }
 

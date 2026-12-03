@@ -7,6 +7,7 @@ import { useCourse } from '../hooks/useCourse'
 import { useExercises } from '../hooks/useExercises'
 import { dueReviewKeys } from '../progress/path'
 import { useProgress } from '../progress/store'
+import { Loader } from './Loader'
 
 const LEVELS: Level[] = [1, 2, 3, 4, 5]
 
@@ -21,7 +22,8 @@ export function WriteTrackPage() {
   // Tasks missed in lessons come back here a day, then 2, 4 and 8 days later, until they stick.
   const due = course ? dueReviewKeys(course, review).length : 0
 
-  if (loaded.status !== 'ready') return <Muted>{loaded.status === 'error' ? 'The exercises could not be loaded.' : 'Loading…'}</Muted>
+  if (loaded.status === 'error') return <Muted>The exercises could not be loaded.</Muted>
+  if (loaded.status !== 'ready') return <Loader fill />
   const count = (list: Exercise[]) => ({ done: list.filter((e) => written[e.id]).length, total: list.length })
   const interview = count(setExercises(loaded.exercises, INTERVIEW))
 

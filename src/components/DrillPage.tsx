@@ -4,6 +4,7 @@ import { useReference } from '../hooks/useReference'
 import { entryName } from '../progress/dialect'
 import { recordPractice, useProgress } from '../progress/store'
 import { LessonPlayer, Screen, type PlayerTask } from './LessonPlayer'
+import { Loader } from './Loader'
 
 /** How many exercises a keyword drill plays. */
 export const DRILL_SIZE = 5
@@ -21,7 +22,7 @@ export function DrillPage() {
   )
   const finish = useCallback((results: { key: string; correct: boolean }[]) => recordPractice(results.filter((r) => r.correct).length), [])
 
-  if (!data) return <Screen>Loading…</Screen>
+  if (!data) return <Screen><Loader fill /></Screen>
   if (!entry || tasks.length === 0) return <Navigate to="/reference" replace />
   return <LessonPlayer title={entryName(entry, dialect)} tasks={tasks} onFinish={finish} exitTo={`/reference/${entry.id}`} ending={{ heading: 'Practice complete' }} />
 }

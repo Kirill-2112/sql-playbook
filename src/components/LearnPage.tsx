@@ -9,6 +9,7 @@ import { PathLab } from './PathLab'
 import { PathTrophy } from './PathTrophy'
 import { SkillNode } from './SkillNode'
 import { TrailPath } from './TrailPath'
+import { Loader } from './Loader'
 
 // The home of the app: the learning path, one level per unit, one skill per topic.
 export function LearnPage() {
@@ -30,7 +31,7 @@ export function LearnPage() {
   return (
     <Page>
       <Title>Lessons</Title>
-      {course === null && <Muted>Loading the path…</Muted>}
+      {course === null && <Loader fill label="Loading the path" />}
       {units.map((unit) => (
         <Unit key={unit.level} aria-labelledby={`unit-${unit.level}`}>
           <UnitHeader $tone={tone(unit)}>
@@ -265,9 +266,6 @@ const Path = styled.ol`
   gap: ${({ theme }) => theme.space.lg};
 `
 
-const Muted = styled.p`
-  color: ${({ theme }) => theme.color.muted};
-`
 
 
 const Title = styled.h1`

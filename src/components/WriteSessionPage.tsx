@@ -4,6 +4,7 @@ import { SESSION_SIZE, setExercises, setName } from '../content/writeTrack'
 import { useExercises } from '../hooks/useExercises'
 import { markWritten, recordPractice, useProgress } from '../progress/store'
 import { LessonPlayer, Screen, type PlayerTask } from './LessonPlayer'
+import { Loader } from './Loader'
 
 const PREFIX = 'write:'
 
@@ -30,7 +31,7 @@ export function WriteSessionPage() {
   const finish = useCallback((results: { key: string; correct: boolean }[]) => recordPractice(results.filter((r) => r.correct).length), [])
 
   if (loaded.status === 'error') return <Navigate to="/practice" replace />
-  if (!tasks) return <Screen>Loading…</Screen>
+  if (!tasks) return <Screen><Loader fill /></Screen>
   if (tasks.length === 0) return <Navigate to="/practice" replace />
   return <LessonPlayer title={setName(set)} tasks={tasks} onTaskDone={taskDone} onFinish={finish} exitTo="/practice" ending={{ heading: 'Session complete' }} />
 }

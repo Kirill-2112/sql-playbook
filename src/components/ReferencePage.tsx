@@ -4,6 +4,7 @@ import type { ReferenceEntry } from '../content/types'
 import { useReference } from '../hooks/useReference'
 import { useProgress } from '../progress/store'
 import { ReferenceRow } from './ReferenceRow'
+import { Loader } from './Loader'
 
 function matches(entry: ReferenceEntry, query: string): boolean {
   const q = query.trim().toLowerCase()
@@ -42,7 +43,7 @@ export function ReferencePage() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      {data === null && <Muted>Loading…</Muted>}
+      {data === null && <Loader fill />}
       {data && shown.length === 0 && <Muted>Nothing matches “{query}”.</Muted>}
 
       {data?.groups.map((group) => {

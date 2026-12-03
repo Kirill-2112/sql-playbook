@@ -9,7 +9,9 @@ const config: CapacitorConfig = {
   ios: {
     // The pages handle the notch and home indicator themselves (env(safe-area-inset-*), viewport-fit=cover).
     contentInset: 'never',
-    backgroundColor: '#F6F6F2',
+    // The launch screen's blue: the web view shows it until the page paints, and the page then holds the same launch
+    // picture (#boot in index.html) until the first screen is drawn. Overscroll uses the page's own background.
+    backgroundColor: '#2F5BD3',
   },
 }
 

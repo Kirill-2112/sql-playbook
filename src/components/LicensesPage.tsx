@@ -4,6 +4,7 @@ import { DATASETS, DATASET_IDS } from '../content/datasets'
 import { DATASET_NOTICES, OTHER_NOTICES, SHARE_ALIKE, type PackageLicense } from '../content/licenses'
 import { BackButton } from './BackButton'
 import { NoticeBlock } from './NoticeBlock'
+import { Loader } from './Loader'
 
 export function LicensesPage() {
   const [packages, setPackages] = useState<PackageLicense[] | null>(null)
@@ -69,7 +70,7 @@ export function LicensesPage() {
           package is missing from it.
         </Note>
         <List>
-          {packages === null && <Note>Loading…</Note>}
+          {packages === null && <Loader size={40} />}
           {packages?.map((p) => (
             <NoticeBlock key={`${p.name}@${p.version}`} title={`${p.name} ${p.version}`} license={p.license} url={p.url} text={p.text} />
           ))}

@@ -26,6 +26,7 @@ import { StepHintList } from './StepHintList'
 import { SCHEMAS } from '../content/schemas'
 import { tablesIn } from '../utils/schemaTables'
 import type { SuggestContext } from '../utils/sqlSuggest'
+import { Loader } from './Loader'
 
 // The last step of a lesson: the real exercise, written in full and checked against the verified solution.
 export function WriteTask({ exerciseId, dialect = 'postgres', onDone }: { exerciseId: string; dialect?: Dialect; onDone: (correct: boolean) => void }) {
@@ -134,7 +135,7 @@ export function WriteTask({ exerciseId, dialect = 'postgres', onDone }: { exerci
     }
   }
 
-  if (!exercise) return <Body>Loading the exercise…</Body>
+  if (!exercise) return <Body><Loader fill label="Loading the exercise" /></Body>
 
   const answer = onMysql ? (exercise.solutions[0].mysql ?? exercise.solutions.find((s) => s.mysql)?.mysql ?? '') : exercise.solutions[0].postgres
   const other = onMysql ? exercise.solutions[0].postgres : mode === 'mysql' ? exercise.solutions[0].mysql : null

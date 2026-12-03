@@ -5,6 +5,7 @@ import { useExplanations } from '../hooks/useExplanations'
 import { findLesson } from '../progress/path'
 import { recordLesson } from '../progress/store'
 import { LessonPlayer, Screen, type PlayerTask } from './LessonPlayer'
+import { Loader } from './Loader'
 
 // A lesson of the path. XP counts first-try answers; missed tasks go into review, due tomorrow.
 export function LessonPage() {
@@ -32,7 +33,7 @@ export function LessonPage() {
   )
 
   if (course && !found) return <Navigate to="/path" replace />
-  if (!found || !explanations) return <Screen>Loading the lesson…</Screen>
+  if (!found || !explanations) return <Screen><Loader fill label="Loading the lesson" /></Screen>
 
   const { lesson, skill } = found
   // The skill's first lesson starts with its explanation, when it has one.

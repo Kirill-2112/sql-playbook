@@ -19,6 +19,18 @@ createRoot(root).render(
   </StrictMode>,
 )
 
+// The iOS app: the launch picture (#boot in index.html) fades out once the first screen is drawn, so the launch
+// screen goes straight into the app with no empty frame between them.
+const boot = document.getElementById('boot')
+if (boot) {
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      boot.classList.add('gone')
+      setTimeout(() => boot.remove(), 300)
+    }, 60),
+  )
+}
+
 // Installable app and offline lessons (public/sw.js). Not in development, where it would serve stale files.
 // Not in the iOS app either: its files are already on the device.
 if (import.meta.env.PROD && !NATIVE && 'serviceWorker' in navigator) {

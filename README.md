@@ -8,10 +8,11 @@ Queries run on real PostgreSQL inside the browser; MySQL versions are verified a
 
 ## What is inside
 
-- **Exercises** — 1,110 exercises on eight datasets, levels 1–5, each with 1–4 solutions,
-  a MySQL 8.4 version (or an explanation of why it is impossible in MySQL) and links to the official docs.
-- **Situations** — problem-first guides ("top N per group", "rows with no match", …).
-- **Index Lab** — `EXPLAIN ANALYZE` before and after adding an index on 200,000 rows, including the cases where an index does not help.
+- **Lessons** — a path of 58 skills in five levels: explanation cards, then short tasks (fill the gap, which result
+  is right, find the bug, build the query) and a query written from scratch.
+- **Practice** — 1,125 exercises on eight datasets, by topic, plus a set of common interview patterns; each with 1–4
+  solutions and a MySQL 8.4 version (or an explanation of why it is impossible in MySQL).
+- **Reference** — every function and keyword the exercises use, with a live example in PostgreSQL and MySQL.
 - **Safe sandbox** — every query runs in a transaction that is rolled back.
 
 ## How correctness is guaranteed

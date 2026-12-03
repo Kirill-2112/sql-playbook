@@ -53,8 +53,8 @@ Audit of 2026-10-15:
   `generated/reference.json` (results + exercises found by the entry's `match` regex). `example.mysql`: omitted = same
   text, null = no MySQL version. Examples with their own BEGIN/COMMIT run statement by statement on a fresh PGlite.
   MySQL `->`/`->>` work only on columns; use json_extract/json_unquote on expressions. Run `-- --links` after adding docs.
-- The learning app: `/` is the path (`LearnPage`), `/learn/:lessonId` a full-screen lesson, `/progress` stats; the old
-  home is `/overview`. `npm run build:lessons` (scripts/build-lessons.ts) builds `generated/lessons.json` from the
+- The learning app: `/` is the home (HubPage), `/path` the path (`LearnPage`), `/learn/:lessonId` a full-screen lesson,
+  `/progress` stats. `npm run build:lessons` (scripts/build-lessons.ts) builds `generated/lessons.json` from the
   exercises: levels 1–2, one skill per topic, 3 lessons per skill (gap, "which result is right", "find the bug" or "put the
   lines in order", "build the query" (else a gap), then "write the query"). "Find the bug" reuses a verified wrong gap variant; "order" uses clause-per-line solutions. Every wrong gap option is run on PGlite and kept only if it changes the result or fails. Deterministic;
   CI checks it is current, so rerun it after changing exercises. Progress lives in localStorage (`src/progress/store.ts`).
@@ -262,7 +262,8 @@ Audit of 2026-10-15:
   a lesson started from home gets `state.from = '/'`; labs return to /path; reviews to /practice; drills to the
   entry. Legal pages and Licenses have a back arrow to /profile; Progress has the ProfileButton too. The desktop
   sidebar lists the same places as the tabs plus Profile and About; the old screens (/overview, /exercises,
-  /datasets, /situations, /index-lab) are no longer in any menu (routes kept; keep or drop them is still open).
+  /datasets, /situations, /index-lab) were deleted on 2026-12-03 with every module only they used (situations,
+  the Index Lab, the exercise workspace); their addresses fall through to home.
 - A lesson left halfway resumes where it was (`src/progress/lessonDraft.ts`, localStorage, this device only).
 - App map of every screen (to review in order): https://claude.ai/artifact/LWZwaYjfw43mPqARucJWog
 - iOS app (Capacitor 8, MIT): `capacitor.config.ts`, `ios/`, `src/platform.ts` (`NATIVE`, `API_ORIGIN`), `.env.ios`

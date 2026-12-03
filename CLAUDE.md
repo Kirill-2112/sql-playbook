@@ -152,6 +152,20 @@ Audit of 2026-10-15:
   the Resend key). Templates "Magic link or OTP" and "Confirm sign up" show the code ({{ .Token }}, 8 digits) and the
   link. Resend free plan: 3,000/month, 100/day. Auth Site URL https://sql.kirillabs.com; redirect
   URLs: sql.kirillabs.com, sql-playbook.vercel.app, localhost:5173. Apple sign-in waits for an Apple Developer account.
+- Sign-in (2026-12-03, the iPhone app is the product; the website needs no sign-in of its own): first launch is
+  welcome → SQL dialect → "Create your profile" (SignInOptions: Continue with Apple in the app, Continue with email =
+  8-digit code; quiet "Try without an account" kept for App Store rule 5.1.1). "I already have an account" → /sign-in
+  ("Welcome back"). AccessGate (App.tsx) lets in only signed-in users or guests (`guest` in src/progress/access.ts,
+  device-only, not synced); /welcome, /sign-in and the legal pages are open; status 'unavailable' (no /api/config:
+  local dev, offline first start) stays open. Guests get "Save your progress" on LessonComplete once after a lesson
+  (not with the daily-goal question) and once at a 3-day streak (`prompts` in access.ts). Sign out / delete account
+  clear this device (clearDeviceProgress: settingsAt '' so the account's settings win next time) and go back to the
+  welcome. Apple: @capacitor-community/apple-sign-in (MIT) used through registerPlugin (its web half, which loads
+  Apple's script, is not bundled), nonce SHA-256 → signInWithIdToken; ios/App/App/App.entitlements. Owner steps:
+  enable Sign in with Apple for com.kirillabs.sqlplaybook (Apple Developer) and the Apple provider in Supabase with
+  that client ID. Turnstile does not load inside the app (localhost): add localhost to the widget or turn the
+  captcha off, or email sign-in in the app cannot send the code. Before App Store review: revoke Apple tokens on
+  account deletion (needs an Apple key on the server). scripts/licenses.ts skips @types/* (type-only, never shipped).
 - Legal (2026-10-31): `/privacy` and `/terms` (PrivacyPage, TermsPage, LegalPage; owner and contact in
   src/content/legal.ts). Keep the Privacy Policy in step with what the code stores. `api/account/delete` deletes the
   signed-in user (progress cascades); "Delete account" in AccountCard.

@@ -1,26 +1,15 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { Link } from 'react-router-dom'
-import { TurnstileWidget } from './TurnstileWidget'
-import { deleteAccount, sendSignInEmail, signInWithGoogle, signOut, startAccounts, useAccount, verifyEmailCode } from '../progress/account'
+import { useAccess } from '../progress/access'
+import { deleteAccount, signOut, startAccounts, useAccount } from '../progress/account'
 
-const APP_URL = 'https://sql.kirillabs.com/'
-
-// Sign in to keep progress on every device: an email link or code, or Google. Shows who is signed in and the last sync.
+// The account on the profile: who is signed in and the last save, sign out, delete; or, for a guest, the way in.
 export function AccountCard() {
   const account = useAccount()
-  const emailId = useId()
-  const codeId = useId()
-  const [email, setEmail] = useState('')
-  const [code, setCode] = useState('')
-  const [sentTo, setSentTo] = useState<string | null>(null)
-  const [captcha, setCaptcha] = useState<string | null>(null)
-  // A Turnstile token works once: a new widget after every attempt.
-  const [captchaRound, setCaptchaRound] = useState(0)
+  const { guest } = useAccess()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
-  // Signed out, the card is one line and a button; the form opens on demand.
-  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     void startAccounts()
@@ -42,98 +31,34 @@ export function AccountCard() {
   return (
     <Card>
       <h2>Account</h2>
-      {account.status === 'loading' && <Muted>Checking your account…</Muted>}
-      {account.status === 'unavailable' && (
-        <Muted>
-          Progress is saved on this device. To keep it on every device, sign in at <a href={APP_URL}>sql.kirillabs.com</a>.
-        </Muted>
-      )}
-      {account.status === 'signed-in' && (
+      {account.status === 'signed-in' ? (
         <>
           <Muted>
-            Signed in as <strong>{account.email}</strong>.
+            Signed in as <strong>{account.email || 'Apple'}</strong>.
             {account.syncedAt && ` Saved at ${new Date(account.syncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`}
           </Muted>
           <Secondary type="button" disabled={busy} onClick={() => void run(() => signOut())}>
-            Sign out on this device
+            Sign out
           </Secondary>
-          <Danger type="button" disabled={busy} onClick={() => void run(() => signOut(true), 'Signed out on every device.')}>
+          <Danger type="button" disabled={busy} onClick={() => void run(() => signOut(true))}>
             Sign out on all devices
           </Danger>
           <Danger
             type="button"
             disabled={busy}
             onClick={() => {
-              if (window.confirm('Delete your account and its saved progress? This cannot be undone.'))
-                void run(deleteAccount, 'Your account was deleted.')
+              if (window.confirm('Delete your account and its saved progress? This cannot be undone.')) void run(deleteAccount)
             }}
           >
             Delete account
           </Danger>
         </>
-      )}
-      {account.status === 'signed-out' && !open && (
+      ) : (
         <>
-          <Muted>Sign in to keep your progress on every device.</Muted>
-          <Primary type="button" onClick={() => setOpen(true)}>
-            Sign in
+          <Muted>{guest ? 'Your progress is only on this phone.' : 'Sign in to keep your progress on every device.'}</Muted>
+          <Primary as={Link} to="/sign-in" state={{ mode: guest ? 'create' : undefined, from: '/profile' }}>
+            {guest ? 'Create your profile' : 'Sign in'}
           </Primary>
-        </>
-      )}
-      {account.status === 'signed-out' && open && (
-        <>
-          {account.notice && <Status role="status">{account.notice}</Status>}
-          {sentTo === null ? (
-            <Form
-              onSubmit={(e) => {
-                e.preventDefault()
-                const to = email.trim()
-                void run(async () => {
-                  try {
-                    await sendSignInEmail(to, captcha ?? undefined)
-                    setSentTo(to)
-                  } finally {
-                    setCaptcha(null)
-                    setCaptchaRound((n) => n + 1)
-                  }
-                })
-              }}
-            >
-              <label htmlFor={emailId}>Email</label>
-              <input id={emailId} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-              {account.captchaSiteKey && <TurnstileWidget key={captchaRound} siteKey={account.captchaSiteKey} onToken={setCaptcha} />}
-              <Primary type="submit" disabled={busy || !email.trim() || (account.captchaSiteKey !== null && !captcha)}>
-                {busy ? 'Sending…' : 'Email me a code'}
-              </Primary>
-            </Form>
-          ) : (
-            <Form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void run(() => verifyEmailCode(sentTo, code.trim()))
-              }}
-            >
-              <Muted>
-                Enter the code we sent to <strong>{sentTo}</strong>.
-              </Muted>
-              <label htmlFor={codeId}>Code from the email</label>
-              <input id={codeId} inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="12345678" />
-              <Primary type="submit" disabled={busy || code.trim().length < 6}>
-                {busy ? 'Checking…' : 'Sign in'}
-              </Primary>
-              <Secondary type="button" onClick={() => setSentTo(null)}>
-                Use another email
-              </Secondary>
-            </Form>
-          )}
-          {account.google && (
-            <Secondary type="button" disabled={busy} onClick={() => void run(signInWithGoogle)}>
-              Continue with Google
-            </Secondary>
-          )}
-          <Small>
-            By signing in you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.
-          </Small>
         </>
       )}
       {message && <Status role="status">{message}</Status>}
@@ -155,27 +80,6 @@ const Card = styled.section`
   }
 `
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.space.sm};
-
-  label {
-    font-size: ${({ theme }) => theme.size.sm};
-    font-weight: 600;
-  }
-
-  input {
-    min-height: 48px;
-    padding: 0 ${({ theme }) => theme.space.sm};
-    border-radius: ${({ theme }) => theme.radius.md};
-    border: 2px solid ${({ theme }) => theme.color.line};
-    background: ${({ theme }) => theme.color.surface};
-    color: ${({ theme }) => theme.color.ink};
-    font: inherit;
-    font-size: ${({ theme }) => theme.size.md};
-  }
-`
 
 const Muted = styled.p`
   font-size: ${({ theme }) => theme.size.sm};
@@ -189,6 +93,9 @@ const Status = styled.p`
 
 const Primary = styled.button`
   min-height: 48px;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
   border: 0;
   border-radius: ${({ theme }) => theme.radius.md};
   background: ${({ theme }) => theme.color.accent};
@@ -226,7 +133,3 @@ const Danger = styled.button`
   cursor: pointer;
 `
 
-const Small = styled.p`
-  font-size: ${({ theme }) => theme.size.xs};
-  color: ${({ theme }) => theme.color.muted};
-`

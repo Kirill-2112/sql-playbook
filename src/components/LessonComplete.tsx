@@ -4,6 +4,7 @@ import styled from 'styled-components'
 import { DAILY_GOALS, setDailyGoal, useProgress } from '../progress/store'
 import { onRadioGroupKeyDown, radioTabIndex } from '../utils/radioGroup'
 import { Mascot } from './Mascot'
+import { SaveProgressCard } from './SaveProgressCard'
 
 interface Props {
   /** The heading: "Lesson complete", or what the session was ("Review complete"…). */
@@ -69,6 +70,8 @@ export function LessonComplete({ heading, line, to, xp, correct, total, streak, 
           <p>{picked.about}</p>
         </Ask>
       )}
+      {/* Not together with the daily-goal question: one ask per screen. */}
+      {!ask && <SaveProgressCard />}
       <Primary to={to} onClick={() => ask && setDailyGoal(picked.xp)}>
         Continue
       </Primary>

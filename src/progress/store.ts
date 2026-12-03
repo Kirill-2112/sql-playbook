@@ -209,6 +209,11 @@ export function resetProgress() {
   save({ ...EMPTY, settingsAt: new Date().toISOString() })
 }
 
+/** Forgets this device's progress after signing out: oldest settings, so the account's own win on the next sign-in. */
+export function clearDeviceProgress() {
+  save(EMPTY)
+}
+
 /** The whole state, e.g. after merging with the copy saved in the learner's account. */
 export function replaceProgress(next: ProgressState) {
   save(next)

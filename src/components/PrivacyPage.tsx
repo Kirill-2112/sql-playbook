@@ -15,7 +15,7 @@ export function PrivacyPage() {
 
       <h2>In short</h2>
       <ul>
-        <li>Without an account, your progress stays in your browser and is never sent to me.</li>
+        <li>The app asks you to create a profile (Sign in with Apple, or a code sent to your email). You can also try it without an account: then your progress stays on your device and is never sent to me.</li>
         <li>With an account, I store your email address and a copy of your progress, so it follows you to other devices.</li>
         <li>If you turn on reminders, I store what is needed to send them.</li>
         <li>No ads, no analytics, no tracking cookies, and your data is never sold.</li>
@@ -30,8 +30,9 @@ export function PrivacyPage() {
           The queries you run execute in your browser and are not sent anywhere, except in MySQL mode (below).
         </li>
         <li>
-          <strong>Account.</strong> Your email address, and if you sign in with Google, the name and profile picture Google
-          shares. A copy of your progress and settings is stored with your account. Sign-in records, including your IP
+          <strong>Account.</strong> Your email address. With Sign in with Apple, Apple gives me either your email or, if you
+          choose “Hide My Email”, a private relay address that forwards to you; your name is not stored. If you sign in
+          with Google on the website, the name and profile picture Google shares. A copy of your progress and settings is stored with your account. Sign-in records, including your IP
           address, are kept by the sign-in service for security.
         </li>
         <li>
@@ -70,7 +71,10 @@ export function PrivacyPage() {
           <strong>Oracle</strong> (Oracle Cloud, Israel) hosts the MySQL server used in MySQL mode.
         </li>
         <li>
-          <strong>Google</strong>, if you choose “Continue with Google”, confirms who you are.
+          <strong>Apple</strong>, if you choose “Continue with Apple”, confirms who you are.
+        </li>
+        <li>
+          <strong>Google</strong>, if you choose “Continue with Google” on the website, confirms who you are.
         </li>
         <li>
           <strong>Cloudflare</strong> (Turnstile) checks that a person, not a bot, asks for a sign-in email. It sees your

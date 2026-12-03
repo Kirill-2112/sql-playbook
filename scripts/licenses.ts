@@ -26,7 +26,8 @@ const bundle = Object.fromEntries(outputs.flatMap((o) => o.output.map((c) => [c.
 
 const dirs = new Set(bundledPackages(bundle).map((p) => p.dir))
 const tree = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], { cwd: ROOT, encoding: 'utf8' })
-for (const dir of tree.split('\n').slice(1)) if (dir.includes('/node_modules/')) dirs.add(dir)
+// Type declarations (@types/*) never reach the browser or the app: nothing of them ships, so they are not listed.
+for (const dir of tree.split('\n').slice(1)) if (dir.includes('/node_modules/') && !dir.includes('/node_modules/@types/')) dirs.add(dir)
 
 const problems: string[] = []
 const packages: PackageLicense[] = [...dirs].map((dir) => {

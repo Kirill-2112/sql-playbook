@@ -21,7 +21,7 @@ export function TermsPage() {
 
       <h2>Your account</h2>
       <ul>
-        <li>An account is optional. If you create one, use an email address you control and keep access to it safe.</li>
+        <li>The app asks you to create a profile, and you can also try it without one. If you create one, use an email address or Apple ID you control and keep access to it safe.</li>
         <li>One account is for one person.</li>
         <li>
           You can delete your account at any time on the <Link to="/profile">Profile</Link> page. How your data is

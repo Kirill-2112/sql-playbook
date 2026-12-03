@@ -1,7 +1,11 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import styled, { css } from 'styled-components'
-import { finishOnboarding, type Dialect } from '../progress/store'
+import { setGuest, useAccess } from '../progress/access'
+import { useAccount } from '../progress/account'
+import { finishOnboarding, useProgress, type Dialect } from '../progress/store'
+import { Mascot } from './Mascot'
+import { SignInOptions } from './SignInOptions'
 
 const DIALECT: readonly (readonly [string, string, Dialect])[] = [
   ['PostgreSQL', 'Popular for new projects', 'postgres'],
@@ -9,28 +13,45 @@ const DIALECT: readonly (readonly [string, string, Dialect])[] = [
   ['Not sure yet', 'We will start you with PostgreSQL', 'postgres'],
 ]
 
-type Step = 0 | 1
-const LAST: Step = 1
+type Step = 0 | 1 | 2
+const LAST: Step = 2
 
 /**
- * First launch: a welcome, then the dialect (every task is shown in it), then the home screen. Everyone starts at
- * Level 1; a learner who knows a level taps "Start here" on a later level of the path. The daily goal is asked after
- * the first lesson, when XP means something.
+ * First launch: a welcome, the dialect (every task is shown in it), then "Create your profile" (Apple or an email
+ * code; "Try without an account" keeps everything on this phone), then home. "I already have an account" goes to the
+ * sign-in screen instead. Everyone starts at Level 1; the daily goal is asked after the first lesson.
  */
 export function WelcomePage() {
   const navigate = useNavigate()
-  const [step, setStep] = useState<Step>(0)
+  const progress = useProgress()
+  const account = useAccount()
+  const { guest } = useAccess()
+  const signedIn = account.status === 'signed-in'
+  const asked = (useLocation().state as { step?: Step } | null)?.step
+  // Someone who learnt before accounts were asked for (or signed out) goes straight to the profile step.
+  const [step, setStep] = useState<Step>(asked ?? (progress.onboarded && !signedIn && !guest ? 2 : 0))
   const [dialect, setDialectChoice] = useState<number | null>(null)
+  const done = progress.onboarded && (signedIn || guest)
 
-  function finish(choice: number) {
-    finishOnboarding(DIALECT[choice]?.[2] ?? 'postgres')
+  function finish(choice: number | null) {
+    finishOnboarding(choice === null ? progress.dialect : (DIALECT[choice]?.[2] ?? 'postgres'))
     navigate('/', { replace: true })
   }
+
+  // Signed in on the profile step: the first launch is done.
+  useEffect(() => {
+    if (step === 2 && signedIn) finish(dialect)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, signedIn])
+
+  // Nothing to set up any more (e.g. a bookmark of this page).
+  if (done && step !== 2) return <Navigate to="/" replace />
 
   if (step === 0) {
     return (
       <Screen>
         <Hero>
+          <Mascot size={88} />
           <h1>Learn SQL a few minutes a day</h1>
           <p>Short lessons on real databases.</p>
         </Hero>
@@ -38,8 +59,8 @@ export function WelcomePage() {
           <Primary type="button" onClick={() => setStep(1)}>
             Get started
           </Primary>
-          <Ghost type="button" onClick={() => navigate('/profile')}>
-            I have an account
+          <Ghost type="button" onClick={() => navigate('/sign-in', { state: { from: '/welcome' } })}>
+            I already have an account
           </Ghost>
         </Footer>
       </Screen>
@@ -57,10 +78,30 @@ export function WelcomePage() {
     </Top>
   )
 
-  // The answer moves straight on (a short pause shows the pick); the back arrow undoes it.
+  if (step === 2) {
+    return (
+      <Screen>
+        {top}
+        <Body>
+          <Mascot size={64} />
+          <h1>Create your profile</h1>
+          <Sub>Keep your progress if you delete the app or change phones.</Sub>
+          <SignInOptions
+            onGuest={() => {
+              setGuest(true)
+              finish(dialect)
+            }}
+          />
+        </Body>
+      </Screen>
+    )
+  }
+
+  // The answer moves straight on (a short pause shows the pick); the back arrow undoes it. Signed in or a guest
+  // already (back from the sign-in screen): no profile step.
   function pick(i: number) {
     setDialectChoice(i)
-    window.setTimeout(() => finish(i), 220)
+    window.setTimeout(() => (signedIn || guest ? finish(i) : setStep(2)), 220)
   }
 
   return (

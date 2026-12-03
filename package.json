@@ -18,6 +18,7 @@
     "build:explanations": "tsx scripts/build-explanations.ts"
   },
   "dependencies": {
+    "@capacitor-community/apple-sign-in": "^7.1.0",
     "@capacitor/core": "8.6.0",
     "@capacitor/ios": "8.6.0",
     "@electric-sql/pglite": "^0.5.16",

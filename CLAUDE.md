@@ -163,8 +163,9 @@ Audit of 2026-10-15:
   welcome. Apple: @capacitor-community/apple-sign-in (MIT) used through registerPlugin (its web half, which loads
   Apple's script, is not bundled), nonce SHA-256 → signInWithIdToken; ios/App/App/App.entitlements. Owner steps:
   enable Sign in with Apple for com.kirillabs.sqlplaybook (Apple Developer) and the Apple provider in Supabase with
-  that client ID. Turnstile does not load inside the app (localhost): add localhost to the widget or turn the
-  captcha off, or email sign-in in the app cannot send the code. Before App Store review: revoke Apple tokens on
+  that client ID. Turnstile does not load inside the app (localhost): the app never asks for it (captchaKey in
+  account.ts), and the owner turned captcha off in Supabase (2026-12-03); email limits there: 30/h, 60 s per address.
+  Turning captcha back on in Supabase would break email sign-in in the app. Before App Store review: revoke Apple tokens on
   account deletion (needs an Apple key on the server). scripts/licenses.ts skips @types/* (type-only, never shipped).
 - Legal (2026-10-31): `/privacy` and `/terms` (PrivacyPage, TermsPage, LegalPage; owner and contact in
   src/content/legal.ts). Keep the Privacy Policy in step with what the code stores. `api/account/delete` deletes the

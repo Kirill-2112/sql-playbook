@@ -28,6 +28,10 @@ interface Config {
 }
 
 const STORAGE_KEY = 'sql-playbook.auth'
+
+// Turnstile cannot run inside the app (its page is on localhost), so the app never asks for it; captcha is off in
+// Supabase since 2026-12-03 (the email rate limit, 30 an hour and one a minute per address, guards the codes).
+const captchaKey = (config: Config) => (NATIVE ? null : config.turnstileSiteKey)
 const API = `${API_ORIGIN}${import.meta.env.BASE_URL}api`
 
 let account: AccountState = { status: 'loading' }
@@ -89,7 +93,7 @@ export function startAccounts() {
     if (!data.session && url.searchParams.has('code')) {
       url.searchParams.delete('code')
       history.replaceState(history.state, '', url.toString())
-      set({ status: 'signed-out', google, captchaSiteKey: config.turnstileSiteKey, notice: 'That sign-in link was opened in a different browser or app. Type the code from the email instead, or ask for a new link here.' })
+      set({ status: 'signed-out', google, captchaSiteKey: captchaKey(config), notice: 'That sign-in link was opened in a different browser or app. Type the code from the email instead, or ask for a new link here.' })
     }
     return { client, config, google }
   })()
@@ -103,7 +107,7 @@ async function onSession(event: string, next: Session | null, config: Config, go
   session = next
   if (!next) {
     lastPushed = ''
-    if (account.status !== 'signed-out') set({ status: 'signed-out', google, captchaSiteKey: config.turnstileSiteKey })
+    if (account.status !== 'signed-out') set({ status: 'signed-out', google, captchaSiteKey: captchaKey(config) })
     return
   }
   const email = next.user.email ?? ''

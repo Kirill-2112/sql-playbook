@@ -23,7 +23,7 @@ export interface UnitProgress {
 }
 
 /**
- * Where the learner is on the path. A level opens when the previous one is finished or known ("Jump here" on a later
+ * Where the learner is on the path. A level opens when the previous one is finished or known ("Start here" on a later
  * level), or was opened early. Inside an open level one unfinished skill is "current": the one worked on last (a
  * finished lesson, or one left halfway on this device), else the first unfinished one. Unfinished skills before it
  * stay "open", the ones after it "locked" (still playable: any skill opens on tap). A known level has no current

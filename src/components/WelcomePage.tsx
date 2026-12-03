@@ -14,7 +14,7 @@ const LAST: Step = 1
 
 /**
  * First launch: a welcome, then the dialect (every task is shown in it), then the home screen. Everyone starts at
- * Level 1; a learner who knows a level marks it with "I know this" on the path. The daily goal is asked after
+ * Level 1; a learner who knows a level taps "Start here" on a later level of the path. The daily goal is asked after
  * the first lesson, when XP means something.
  */
 export function WelcomePage() {

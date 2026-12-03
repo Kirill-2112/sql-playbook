@@ -21,7 +21,7 @@ export interface ProgressState {
   dailyGoal: number
   /** Levels opened early with "start anyway" (before 2026-11-26; still honoured). */
   unlockedLevels: number[]
-  /** Levels the learner said they already know ("I know this" on the path): the path goes on past them. */
+  /** Levels the learner said they already know ("Start here" on a later level): the path goes on past them. */
   knownLevels: number[]
   /**
    * Tasks to review, keyed "lessonId#taskIndex" (Leitner boxes): a miss puts the task in box 1, due tomorrow; each
@@ -74,7 +74,7 @@ function load(): ProgressState {
     const raw = localStorage.getItem(KEY)
     if (!raw) return EMPTY
     const parsed = JSON.parse(raw) as Partial<ProgressState>
-    // The learning goal (Nov 2026) was dropped: one path for everyone; "I know this" skips a level.
+    // The learning goal (Nov 2026) was dropped: one path for everyone; "Start here" skips levels.
     delete (parsed as Record<string, unknown>).goal
     const onboarded = parsed.onboarded ?? Object.keys(parsed.lessons ?? {}).length > 0
     // Learners who onboarded before the goal question picked their daily goal there.
@@ -185,13 +185,13 @@ export function setDialect(dialect: Dialect) {
   save({ ...state, dialect, settingsAt: new Date().toISOString() })
 }
 
-/** "I know this" on a level: that level and every one before it count as known, so the path goes on past them. */
+/** "Start here" on a level ahead marks the ones before it: that level and every one before it count as known, so the path goes on past them. */
 export function markLevelsKnown(upTo: number) {
   const levels = Array.from({ length: upTo }, (_, i) => i + 1)
   save({ ...state, knownLevels: [...new Set([...state.knownLevels, ...levels])].sort((a, b) => a - b) })
 }
 
-/** Undo "I know this" for one level. */
+/** "Undo skip" for one level. */
 export function unmarkLevelKnown(level: number) {
   save({ ...state, knownLevels: state.knownLevels.filter((l) => l !== level) })
 }

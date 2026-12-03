@@ -17,10 +17,10 @@ export function LearnPage() {
   const units = course ? pathProgress(course, progress) : []
   // After the level check: straight to the level to start at, not the levels already known above it.
   const startLevel = (useLocation().state as { level?: number } | null)?.level
-  // Only the level the learner is in is open; the others fold into one line each (a tap opens them).
+  // Every level starts folded into one line (the owner's choice, 2026-12-03): a tap opens its path.
   const current = units.find((u) => u.skills.some((s) => s.status === 'current'))?.level
   const [toggled, setToggled] = useState<Record<number, boolean>>({})
-  const isOpen = (level: number) => toggled[level] ?? level === (startLevel ?? current)
+  const isOpen = (level: number) => toggled[level] ?? level === startLevel
   useEffect(() => {
     if (course && startLevel) document.getElementById(`unit-${startLevel}`)?.closest('section')?.scrollIntoView({ block: 'start' })
   }, [course, startLevel])
@@ -75,7 +75,7 @@ export function LearnPage() {
             {!unit.unlocked && (
               <Jump
                 type="button"
-                aria-label={`Jump to Level ${unit.level}: skip the levels before it`}
+                aria-label={`Start at Level ${unit.level}: skip the levels before it`}
                 onClick={() => {
                   markLevelsKnown(unit.level - 1)
                   setToggled({ [unit.level]: true })
@@ -83,7 +83,7 @@ export function LearnPage() {
                   requestAnimationFrame(() => document.getElementById(`unit-${unit.level}`)?.closest('section')?.scrollIntoView({ block: 'start' }))
                 }}
               >
-                Jump here
+                Start here
               </Jump>
             )}
           </UnitHeader>
@@ -135,7 +135,7 @@ const Unit = styled.section`
 
 type Tone = 'now' | 'done' | 'skipped' | 'ahead'
 
-// Blue: the level being learned. Green: every skill done. White: skipped with "Jump here" (open, but not done, so it
+// Blue: the level being learned. Green: every skill done. White: skipped with "Start here" (open, but not done, so it
 // must not look finished). White, dashed: still ahead.
 function tone(unit: { unlocked: boolean; known: boolean; done: number; skills: unknown[] }): Tone {
   if (unit.done === unit.skills.length) return 'done'
@@ -219,7 +219,7 @@ const Body = styled.div`
   gap: ${({ theme }) => theme.space.lg};
 `
 
-// "Jump here" on a level still ahead: a small pill, so it does not compete with the path.
+// "Start here" on a level still ahead: a small pill, so it does not compete with the path.
 const Jump = styled.button`
   flex: none;
   min-height: 36px;

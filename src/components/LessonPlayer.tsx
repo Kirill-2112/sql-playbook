@@ -31,7 +31,7 @@ interface Props {
   tasks: PlayerTask[]
   /** Called once at the end with what was right the first time; returns the XP to show. */
   onFinish: (results: { key: string; correct: boolean }[]) => number
-  /** Cards that explain the skill before its first lesson; "I know this" skips them. `kind`: "Level 1 · NULL". */
+  /** Cards that explain the skill before its first lesson; "Skip to tasks" skips them. `kind`: "Level 1 · NULL". */
   intro?: { cards: ExplainCard[]; kind: string }
   /** Called after every task, so progress is kept even if the session is left halfway. */
   onTaskDone?: (key: string, correct: boolean) => void
@@ -98,7 +98,7 @@ export function LessonPlayer({ title, step: lessonStep, tasks, onFinish, intro, 
               <span>Explanation</span>
             </Count>
             <Skip type="button" onClick={() => setIntroStep(null)}>
-              I know this
+              Skip to tasks
             </Skip>
           </Top>
           <ExplainCardView

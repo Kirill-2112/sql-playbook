@@ -213,7 +213,7 @@ Audit of 2026-10-15:
   {rows}) for all 58 topics (90 cards; Northwind, index topics on Delivery); `npm run build:explanations` runs each query on PGlite and MySQL (same rows required,
   query lines ≤ 36 chars to fit a 375 px phone, text ≤ 200 chars) and writes `generated/explanations.json` (CI checks it
   is current). The skill's first lesson starts with them (`intro` in LessonPlayer, ExplainCardView, ExplainTable);
-  "I know this" skips. `mysqlText`/`mysqlTip` replace text that names PostgreSQL-only syntax in MySQL mode.
+  "Skip to tasks" skips them. `mysqlText`/`mysqlTip` replace text that names PostgreSQL-only syntax in MySQL mode.
   A card may show several `tables` (a picked column is highlighted in each table that has it: the link) with an
   optional `where`; `unordered` compares as sets when MySQL needs other SQL (FULL JOIN as LEFT + RIGHT JOIN).
   Queries may be scripts that change data (PG: rolled-back transaction with emulateTransactions; MySQL: mysqlRowsOnCopy
@@ -236,7 +236,7 @@ Audit of 2026-10-15:
   run in place of the piece it imitates on PGlite (and MySQL for the mysql version) and kept only if the result
   changes. It takes the 4th slot of a lesson and never uses the lesson's write exercise.
 - First launch and home (2026-11-26): the owner dropped learning goals and the level check (questions could not tell
-  a level). `/welcome`: welcome → SQL dialect → home. Everyone starts at Level 1; a level ahead has "Jump here"
+  a level). `/welcome`: welcome → SQL dialect → home. Everyone starts at Level 1; a level ahead has "Start here"
   (`knownLevels` in the store, merged as a union; that level and all before it count as known, their skills
   stay open, the path's next step moves on). `/level-check` redirects to the path.
   Daily goal asked once on LessonComplete (`dailyGoalChosen`).
@@ -249,10 +249,10 @@ Audit of 2026-10-15:
   The owner wants little text: one short line per item, no explanations under headings.
 - Path (2026-11-27, 2026-12-03): level headers are blue (being learned), green with a check (every skill done), white
   solid with » "Skipped · N of M skills done" (jumped over: open but not done, must never look finished; "Undo skip"
-  inside), white dashed (ahead, with a "Jump here" pill = `markLevelsKnown(level - 1)`). The current
+  inside), white dashed (ahead, with a "Start here" pill = `markLevelsKnown(level - 1)`). The current
   skill is the unfinished one worked on last (lesson `completedAt` or a draft's `at`), else the first unfinished;
   unfinished skills before it are "open". The mascot and the home card follow it.
-- Path (2026-11-26): only the current level is open (others fold, tap to open); skills zigzag with the name under
+- Path (2026-11-26; since 2026-12-03 every level starts folded, a tap opens it): skills zigzag with the name under
   the node; the next skill has a "Start"/"Continue" bubble and a ring of its lessons; every skill opens on tap (to
   brush up on one topic); a skill done ahead shows as done. Labs (PathLab, green square) and a cup (PathTrophy) are
   stops at the end of each level. Mascot (own SVG, orange database cylinder) stands by the next skill (TrailPath).

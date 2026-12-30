@@ -61,7 +61,7 @@ Audit of 2026-10-15:
 - The learning app: `/` is the home (HubPage), `/path` the path (`LearnPage`), `/learn/:lessonId` a full-screen lesson,
   `/progress` stats. `npm run build:lessons` (scripts/build-lessons.ts) builds `generated/lessons.json` from the
   exercises: levels 1–2, one skill per topic, 3 lessons per skill (gap, "which result is right", "find the bug" or "put the
-  lines in order", "build the query" (else a gap), then "write the query"). "Find the bug" reuses a verified wrong gap variant; "order" uses clause-per-line solutions. Every wrong gap option is run on PGlite and kept only if it changes the result or fails. Deterministic;
+  lines in order", one more of another kind, then "write the query"). "Find the bug" reuses a verified wrong gap variant; "order" uses clause-per-line solutions. Every wrong gap option is run on PGlite and kept only if it changes the result or fails. Deterministic;
   CI checks it is current, so rerun it after changing exercises. Progress lives in localStorage (`src/progress/store.ts`).
 - `src/content/topics.ts` — the 58-topic curriculum (5 levels). `src/content/datasets.ts` — dataset metadata and attribution.
 - UI: React + TypeScript strict + styled-components; one component per file in `src/components/`; colours/spacing only from
@@ -249,16 +249,15 @@ Audit of 2026-10-15:
   solution's and two near-miss variants (opposite comparison, ALTERNATIVES keywords) whose preview visibly differs.
   The old `rows` kind stays in the types but is no longer generated. SQL errors get a plain-words line first
   (`src/utils/explainError.ts`, SqlErrorMessage `sql` prop).
-- Build the query (2026-11-23): lesson task kind `build` (BuildTask). `src/utils/buildQuery.ts` cuts a plain SELECT
-  into pieces (clause keywords, list items with their comma, conditions and AND/OR, FROM/JOIN tables; ≤ 14 pieces of
-  ≤ 36 chars) and compares answers with `canonical` (conditions joined only by AND, or only by OR, and GROUP BY items in any order). build-lessons adds
-  up to 3 wrong pieces (ALTERNATIVES keywords, the opposite comparison, unused columns of the same tables), each
-  run in place of the piece it imitates on PGlite (and MySQL for the mysql version) and kept only if the result
-  changes. It takes the 4th slot of a lesson and never uses the lesson's write exercise.
-- Row order (2026-12-30): `orderMatters` + ORDER BY in a solution often only keeps results deterministic. The app checks
-  the order only when the text asks for one (`src/utils/asksForOrder.ts`; ties alone do not count): BuildTask then also
-  accepts the answer without the final ORDER BY, WriteTask compares rows as a set. verify still checks the order. When
-  an exercise is about sorting, say so in its prompt ("ordered by …", "most first").
+- "Build the query" (tap single words or clauses) was removed on 2026-12-30: the owner found it slower than typing, and with
+  whole clauses it repeated "put the lines in order". Do not bring it back. "Put the lines in order" is only on
+  level 1, one per skill (the owner: later on, people know the clause order). The 4th slot of a lesson is one more short
+  task, of a kind the lesson does not have yet when possible. `src/utils/buildQuery.ts` stays for predict variants and hints.
+  No lesson has the same exercise twice in one form (a few rare topics have shorter lessons instead).
+  `npm run build:lessons -- upsert full-text` rebuilds only those topics (the full run takes ~22 min).
+- Row order (2026-12-30): `orderMatters` + ORDER BY in a solution often only keeps results deterministic. WriteTask checks
+  the order only when the text asks for one (`src/utils/asksForOrder.ts`; ties alone do not count), otherwise it compares
+  rows as a set. verify still checks the order. When an exercise is about sorting, say so in its prompt.
 - First launch and home (2026-11-26): the owner dropped learning goals and the level check (questions could not tell
   a level). `/welcome`: welcome → SQL dialect → home. Everyone starts at Level 1; a level ahead has "Start here"
   (`knownLevels` in the store, merged as a union; that level and all before it count as known, their skills

@@ -11,7 +11,7 @@ Queries run on real PostgreSQL inside the browser; MySQL versions are verified a
 ## What is inside
 
 - **Lessons** — a path of 58 skills in five levels: explanation cards, then short tasks (fill the gap, which result
-  is right, find the bug, build the query) and a query written from scratch.
+  is right, find the bug, put the lines in order) and a query written from scratch.
 - **Practice** — 1,125 exercises on eight datasets, by topic, plus a set of common interview patterns; each with 1–4
   solutions and a MySQL 8.4 version (or an explanation of why it is impossible in MySQL).
 - **Reference** — every function and keyword the exercises use, with a live example in PostgreSQL and MySQL.

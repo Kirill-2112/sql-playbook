@@ -17,7 +17,8 @@
  * Needs the MySQL from the README running with the datasets loaded (npm run build:datasets).
  *
  * Writes src/content/generated/lessons.json. Deterministic: the same exercises always give the same lessons.
- * Usage: npm run build:lessons
+ * Usage: npm run build:lessons (all, about 20 minutes)
+ *        npm run build:lessons -- upsert full-text (only these topics; the others stay as they are in the file)
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -34,7 +35,6 @@ import { emulateTransactions, splitStatements } from '../src/utils/emulateTransa
 import { attachFiles } from '../src/utils/exerciseFiles'
 import { changesDatabase, exerciseScript } from '../src/utils/exerciseScript'
 import { indexScenarios } from '../src/content/indexScenarios'
-import { SCHEMAS } from '../src/content/schemas'
 import { piecesToSql, splitPieces } from '../src/utils/buildQuery'
 import type { VerificationReport } from '../src/content/verification'
 
@@ -581,87 +581,6 @@ const OPPOSITES: [RegExp, string][] = [
   [/ in \(/i, ' not in ('],
 ]
 
-type Decoy = { at: number; text: string; kind: 'opposite' | 'keyword' | 'column' }
-
-/** Wrong pieces that look right, each with the place of the piece it imitates. */
-function decoys(pieces: string[], dataset: DatasetId): Decoy[] {
-  const out: Decoy[] = []
-  const query = piecesToSql(pieces).toLowerCase()
-  const tables = pieces.filter((_, i) => i > 0 && /^(from|(\w+ )?join)$/i.test(pieces[i - 1]!)).map((p) => p.split(' ')[0]!.toLowerCase())
-  const columns = SCHEMAS[dataset]
-    .filter((t) => tables.includes(t.name))
-    .flatMap((t) => t.columns.map((c) => c.name))
-    .filter((c) => !new RegExp(`\\b${c}\\b`).test(query))
-  const from = pieces.findIndex((p) => /^from$/i.test(p))
-  pieces.forEach((piece, at) => {
-    const comma = piece.endsWith(',') ? ',' : ''
-    const bare = piece.replace(/,$/, '')
-    const keyword = ALTERNATIVES.find(([k]) => k === bare.toLowerCase())
-    // The first two alternatives are the believable ones (asc for desc, having for where, or for and).
-    if (keyword) for (const alt of keyword[1].slice(0, 2)) out.push({ at, text: alt + comma, kind: 'keyword' })
-    const opposite = OPPOSITES.find(([re]) => re.test(bare))
-    if (opposite) out.push({ at, text: bare.replace(opposite[0], opposite[1]) + comma, kind: 'opposite' })
-    // A plain column of the SELECT list: another column of the same tables.
-    if (at < from && /^\w+$/.test(bare) && !/^select/i.test(bare)) for (const c of columns) out.push({ at, text: c + comma, kind: 'column' })
-  })
-  return out
-}
-
-/** Pieces of one solution with up to three verified wrong pieces, or null. `run` gives a variant's rows. */
-async function buildPieces(
-  ex: Exercise,
-  sql: string,
-  reference: unknown[][],
-  run: (sql: string) => Promise<unknown[][] | null>,
-  seed: string,
-): Promise<{ pieces: string[]; answer: string[] } | null> {
-  const answer = splitPieces(sql)
-  if (!answer) return null
-  // Joined back into one line, the pieces must still give the solution's rows.
-  const same = await run(piecesToSql(answer))
-  if (!same || !compareRowSets(same, reference, ex.orderMatters).equal) return null
-  const real = new Set(answer.map((p) => p.toLowerCase()))
-  const wrong: string[] = []
-  const places = new Set<number>()
-  // One of each kind first (the opposite condition, then a keyword, then a column), shuffled within a kind.
-  const all = decoys(answer, ex.dataset)
-  const byKind = (['opposite', 'keyword', 'column'] as const).map((kind) => shuffle(all.filter((d) => d.kind === kind), seed + kind))
-  const ordered = [...byKind.map((list) => list[0]), ...byKind.flatMap((list) => list.slice(1))].filter((d): d is Decoy => !!d)
-  const bare = (text: string) => text.replace(/,$/, '').toLowerCase()
-  for (const d of ordered) {
-    if (wrong.length >= 3) break
-    // Not the same word twice (with and without a comma), and nothing that is also a right piece.
-    if (places.has(d.at) || real.has(d.text.toLowerCase()) || wrong.some((w) => bare(w) === bare(d.text)) || d.text.length > 36) continue
-    const variant = answer.map((p, i) => (i === d.at ? d.text : p))
-    const rows = await run(piecesToSql(variant))
-    if (rows === null || !compareRowSets(rows, reference, ex.orderMatters).equal) {
-      wrong.push(d.text)
-      places.add(d.at)
-    }
-  }
-  if (wrong.length < 2) return null
-  return { pieces: shuffle([...answer, ...wrong], seed + 'bank'), answer }
-}
-
-/** "Build the query": the solution's pieces and wrong ones, to tap in order. */
-async function buildTask(db: PGlite, ex: Exercise, reference: unknown[][]): Promise<LessonTask | null> {
-  if (ex.checkSql || ex.setupSql || ex.files) return null
-  const pg = await buildPieces(ex, ex.solutions[0].postgres, reference, (sql) => rowsOf(db, ex, sql), ex.id + 'build')
-  if (!pg) return null
-  const mysqlSql = mysqlSolution(ex)
-  const mysqlReference = mysqlSql ? await mysqlRowsOf(ex, mysqlSql) : null
-  const my =
-    mysqlSql && mysqlReference ? await buildPieces(ex, mysqlSql, mysqlReference, (sql) => mysqlRowsOf(ex, sql), ex.id + 'build-mysql') : null
-  return {
-    kind: 'build',
-    exerciseId: ex.id,
-    prompt: ex.prompt,
-    ...pg,
-    explanation: ex.solutions[0].explanation,
-    ...(my && { mysql: { ...my, note: ex.solutions[0].mysqlNote } }),
-  }
-}
-
 /** Plan questions for the index topics, where a changed keyword never changes the result. */
 const PLAN_SCENARIOS: { slug: string; title: string; setup: string; query: string; lesson: string }[] = [
   ...indexScenarios.flatMap((sc) => [
@@ -746,7 +665,14 @@ async function planTasks(db: PGlite): Promise<LessonTask[]> {
 
 const PLAN_TOPICS = ['indexes', 'partial-covering-indexes', 'query-plans']
 
+/** Pools to look in for a lesson's next task, and what fits. */
+type Try = [LessonTask[][], (t: LessonTask) => boolean]
+
 async function main() {
+  const only = process.argv.slice(2)
+  const unknown = only.filter((id) => !TOPICS.some((t) => t.id === id))
+  if (unknown.length) throw new Error(`Unknown topics: ${unknown.join(', ')}`)
+  const before = only.length ? (JSON.parse(readFileSync(OUT, 'utf8')) as Course).units.flatMap((u) => u.skills) : []
   const dbs = new Map<DatasetId, PGlite>()
   async function db(id: DatasetId) {
     let d = dbs.get(id)
@@ -764,6 +690,10 @@ async function main() {
   for (const level of LEVELS) {
     const skills: Course['units'][number]['skills'] = []
     for (const topic of TOPICS.filter((t) => t.level === level)) {
+      if (only.length && !only.includes(topic.id)) {
+        skills.push(...before.filter((s) => s.topic === topic.id))
+        continue
+      }
       const started = Date.now()
       const pool = ALL_EXERCISES.filter((e) => e.topics.includes(topic.id) && e.level <= level + 1)
         .sort(
@@ -778,7 +708,6 @@ async function main() {
       const used = new Set<string>()
       bugs = []
       const orders: LessonTask[] = []
-      const builds: LessonTask[] = []
       for (const onlyTopicKeywords of [true, false]) {
         for (const ex of pool) {
           const haveGaps = quick.filter((t) => t.kind === 'gap').length
@@ -794,17 +723,11 @@ async function main() {
               quick.push(task)
             }
           }
-          const order = onlyTopicKeywords && !used.has('order:' + ex.id) ? orderTask(ex) : null
+          // Level 1 only, one per skill: later on, learners know that FROM follows SELECT.
+          const order = level === 1 && onlyTopicKeywords && orders.length === 0 && !used.has('order:' + ex.id) ? orderTask(ex) : null
           if (order) {
             used.add('order:' + ex.id)
             orders.push(order)
-          }
-          if (onlyTopicKeywords && !used.has('build:' + ex.id) && builds.length < LESSONS_PER_SKILL * 2) {
-            const build = await buildTask(d, ex, reference)
-            if (build) {
-              used.add('build:' + ex.id)
-              builds.push(build)
-            }
           }
           if (onlyTopicKeywords && !used.has('predict:' + ex.id) && quick.filter((t) => t.kind === 'predict').length < LESSONS_PER_SKILL * 2) {
             const predict = await predictTask(d, ex)
@@ -815,9 +738,9 @@ async function main() {
           }
         }
       }
-      // Each lesson: gap, which result is right, a third kind (find the bug or put in order), build the query (or another gap), then
-      // the full query to write. A bug task never comes from the same exercise and keyword as a gap in the same
-      // lesson, and a build task never from the exercise to write (either would give the answer away).
+      // Each lesson: gap, which result is right, find the bug or put the lines in order, one more (of a kind the lesson does not have
+      // yet, if possible), then the full query to write. A bug task never comes from the same exercise as a gap in
+      // the same lesson (it would give the answer away).
       const gaps: LessonTask[] = quick.filter((t) => t.kind === 'gap')
       const counts: LessonTask[] = quick.filter((t) => t.kind === 'predict')
       // Index topics: plan questions first, since a changed keyword never changes their results.
@@ -829,22 +752,36 @@ async function main() {
       for (let i = 0; i < LESSONS_PER_SKILL; i++) {
         const tasks: LessonTask[] = []
         const write = writable[i]
-        for (const kind of ['gap', 'rows', 'extra', 'build'] as const) {
+        for (const kind of ['gap', 'rows', 'extra', 'more'] as const) {
           const pools =
-            kind === 'gap' ? [gaps, extras, counts] : kind === 'rows' ? [counts, gaps, extras] : kind === 'extra' ? [extras, gaps, counts] : [builds, gaps, extras, counts]
+            kind === 'gap' ? [gaps, extras, counts] : kind === 'rows' ? [counts, gaps, extras] : [extras, gaps, counts]
           let next: LessonTask | undefined
-          for (const pool of pools) {
-            const at = pool.findIndex(
-              (t) =>
-                !tasks.some((x) => x.exerciseId === t.exerciseId && x.kind !== t.kind && (x.kind === 'bug' || t.kind === 'bug')) &&
-                !(t.kind === 'build' && t.exerciseId === write?.id),
-            )
-            if (at >= 0) {
-              next = pool.splice(at, 1)[0]
-              break
-            }
+          const count = (k: LessonTask['kind']) => tasks.filter((x) => x.kind === k).length
+          // Nothing new left for the last place: another of the kind the lesson has fewer of.
+          const fewer = kind === 'more' && count('gap') <= count('bug') ? [gaps, extras, counts] : pools
+          const giveaway = (t: LessonTask) => tasks.some((x) => x.exerciseId === t.exerciseId && x.kind !== t.kind && (x.kind === 'bug' || t.kind === 'bug'))
+          // Never the same query twice in one form.
+          const repeat = (t: LessonTask) => tasks.some((x) => x.kind === t.kind && x.exerciseId === t.exerciseId)
+          const fresh = (t: LessonTask) => !giveaway(t) && !repeat(t)
+          const tries: Try[] = [
+            ...(kind === 'more' ? [[pools, (t) => fresh(t) && count(t.kind) === 0] as Try] : []),
+            [fewer, fresh],
+            // A lesson too short otherwise: the same query in another form is better than no lesson.
+            ...(tasks.length < 2 && kind === 'more' ? ([[pools, (t) => !repeat(t)]] as Try[]) : []),
+          ]
+          for (const [from, fits] of tries) {
+            const pool = from.find((p) => p.some(fits))
+            if (!pool) continue
+            next = pool.splice(pool.findIndex(fits), 1)[0]
+            break
           }
           if (next) tasks.push(next)
+        }
+        // Two tasks of one kind never follow each other if a later one can go between them.
+        for (let t = 1; t < tasks.length; t++) {
+          if (tasks[t]!.kind !== tasks[t - 1]!.kind) continue
+          const other = tasks.findIndex((x, j) => j > t && x.kind !== tasks[t]!.kind)
+          if (other > 0) tasks.splice(t, 0, ...tasks.splice(other, 1))
         }
         if (write) tasks.push({ kind: 'write', exerciseId: write.id })
         // A lesson ends with a query to write; without one left, the skill has enough lessons.
@@ -869,10 +806,10 @@ async function main() {
   writeFileSync(OUT, `${JSON.stringify(course, null, 2)}\n`)
   const lessons = course.units.flatMap((u) => u.skills.flatMap((s) => s.lessons))
   const tasks = lessons.flatMap((l) => l.tasks)
-  const tappable = tasks.filter((t) => t.kind === 'gap' || t.kind === 'predict' || t.kind === 'bug' || t.kind === 'order' || t.kind === 'build')
+  const tappable = tasks.filter((t) => t.kind === 'gap' || t.kind === 'predict' || t.kind === 'bug' || t.kind === 'order')
   console.log(`\n${lessons.length} lessons, ${tasks.length} tasks → ${OUT.replace(ROOT + '/', '')}`)
-  console.log(`Build the query: ${tasks.filter((t) => t.kind === 'build').length} tasks, which result is right: ${tasks.filter((t) => t.kind === 'predict').length}`)
-  console.log(`MySQL versions: ${tappable.filter((t) => 'mysql' in t && t.mysql).length} of ${tappable.length} gap/predict/bug/order/build tasks`)
+  console.log(`Lines in order: ${tasks.filter((t) => t.kind === 'order').length} tasks, which result is right: ${tasks.filter((t) => t.kind === 'predict').length}`)
+  console.log(`MySQL versions: ${tappable.filter((t) => 'mysql' in t && t.mysql).length} of ${tappable.length} gap/predict/bug/order tasks`)
 }
 
 await main()

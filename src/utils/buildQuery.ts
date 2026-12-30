@@ -1,18 +1,14 @@
 /**
- * "Build the query" tasks: a solution cut into pieces the learner taps in order. Shared by the lesson builder
- * (scripts/build-lessons.ts cuts the pieces) and the app (BuildTask shows them and checks the answer).
+ * Cuts a solution into pieces, so the lesson builder (scripts/build-lessons.ts) can change one of them for "which result
+ * is right", and into its clauses for the step hints of a write task.
  */
 
-/** Pieces that start a clause: each starts a new line when a built query is shown. */
-const CLAUSE = /^(select distinct|select|from|left join|right join|inner join|full join|cross join|join|where|group by|having|order by|limit|offset)$/i
-/** The same keywords (plus ON), found anywhere in a query outside quotes and parentheses. */
+/** The keywords that start a clause (and ON), found anywhere in a query outside quotes and parentheses. */
 const KEYWORDS = /\b(select distinct|select|from|left join|right join|inner join|full join|cross join|join|on|where|group by|having|order by|limit|offset)\b/gi
-/** A piece must fit a phone's width as one button. */
+/** Longer or more pieces make a query too long for a small task. */
 const MAX_PIECE = 36
 const MIN_PIECES = 4
 const MAX_PIECES = 14
-
-export const isClause = (piece: string) => CLAUSE.test(piece)
 
 /** The query with whitespace collapsed outside quotes, and a copy where quoted and bracketed text is masked. */
 function flatten(sql: string): { text: string; masked: string } | null {
@@ -139,50 +135,3 @@ export function topClauses(sql: string): { keyword: string; body: string }[] | n
 
 /** The pieces as one query to run. */
 export const piecesToSql = (pieces: string[]) => pieces.join(' ')
-
-/** The pieces as a query to read: every clause on its own line. */
-export function piecesToLines(pieces: string[]): string[] {
-  const lines: string[] = []
-  for (const piece of pieces) {
-    if (isClause(piece) || lines.length === 0) lines.push(piece)
-    else lines[lines.length - 1] += ' ' + piece
-  }
-  return lines
-}
-
-/**
- * What a built query means, for comparing an answer with the solution: conditions joined only by AND (or only by
- * OR) may come in any order, and so may the items of GROUP BY. Everything else (column order, sort order) changes the result.
- */
-export function canonical(pieces: string[]): string {
-  const clauses: string[][] = []
-  for (const piece of pieces) {
-    if (isClause(piece) || piece.toLowerCase() === 'on' || clauses.length === 0) clauses.push([piece.toLowerCase()])
-    else clauses[clauses.length - 1]!.push(piece)
-  }
-  return clauses
-    .map(([keyword, ...body]) => {
-      if (keyword === 'group by') return [keyword, ...body.map((p) => p.replace(/,$/, '')).sort()].join(' ')
-      if (keyword === 'where' || keyword === 'having' || keyword === 'on') {
-        const connectors = body.filter((_, i) => i % 2 === 1)
-        // Mixed AND and OR: the order decides the grouping, so it stays.
-        const joiner = connectors[0]?.toLowerCase()
-        if (joiner && connectors.every((c) => c.toLowerCase() === joiner)) {
-          return `${keyword} ${body.filter((_, i) => i % 2 === 0).sort().join(` ${joiner} `)}`
-        }
-      }
-      return [keyword, ...body].join(' ')
-    })
-    .join(' ')
-}
-
-/**
- * The pieces without a final ORDER BY, for tasks whose text does not ask for an order. Null when there is none to
- * drop, or when it decides which rows come back (LIMIT) or is followed by something else.
- */
-export function withoutOrderBy(pieces: string[]): string[] | null {
-  const at = pieces.findIndex((p) => p.toLowerCase() === 'order by')
-  if (at < 0) return null
-  const rest = pieces.slice(at + 1)
-  return rest.some((p) => isClause(p) || /\bfor\s+(update|share)\b|\bfetch\b/i.test(p)) ? null : pieces.slice(0, at)
-}

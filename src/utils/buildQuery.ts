@@ -175,3 +175,14 @@ export function canonical(pieces: string[]): string {
     })
     .join(' ')
 }
+
+/**
+ * The pieces without a final ORDER BY, for tasks whose text does not ask for an order. Null when there is none to
+ * drop, or when it decides which rows come back (LIMIT) or is followed by something else.
+ */
+export function withoutOrderBy(pieces: string[]): string[] | null {
+  const at = pieces.findIndex((p) => p.toLowerCase() === 'order by')
+  if (at < 0) return null
+  const rest = pieces.slice(at + 1)
+  return rest.some((p) => isClause(p) || /\bfor\s+(update|share)\b|\bfetch\b/i.test(p)) ? null : pieces.slice(0, at)
+}

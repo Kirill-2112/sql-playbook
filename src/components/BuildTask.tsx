@@ -1,7 +1,8 @@
 import { Fragment, useState } from 'react'
 import styled from 'styled-components'
 import type { LessonTask } from '../content/types'
-import { canonical, isClause, piecesToLines } from '../utils/buildQuery'
+import { asksForOrder } from '../utils/asksForOrder'
+import { canonical, isClause, piecesToLines, withoutOrderBy } from '../utils/buildQuery'
 import { CodeBlock } from './CodeBlock'
 import { LessonFooter, type FooterState } from './LessonFooter'
 
@@ -10,13 +11,14 @@ type Build = Extract<LessonTask, { kind: 'build' }>
 /**
  * "Build the query": tap pieces to write the query without typing; tap a placed piece to take it back. Some pieces
  * do not belong (each was checked to give a wrong result). Conditions joined only by AND (or only by OR) may come
- * in any order.
+ * in any order. A final ORDER BY the text does not ask for is optional.
  */
 export function BuildTask({ task, onDone }: { task: Build; onDone: (correct: boolean) => void }) {
   const [placed, setPlaced] = useState<number[]>([])
   const [state, setState] = useState<FooterState>('idle')
   const built = placed.map((i) => task.pieces[i]!)
-  const right = canonical(built) === canonical(task.answer)
+  const unsorted = asksForOrder(task.prompt) ? null : withoutOrderBy(task.answer)
+  const right = [task.answer, unsorted].some((answer) => answer && canonical(built) === canonical(answer))
 
   return (
     <>
@@ -56,7 +58,7 @@ export function BuildTask({ task, onDone }: { task: Build; onDone: (correct: boo
         onCheck={() => setState(right ? 'correct' : 'wrong')}
         onContinue={() => onDone(state === 'correct')}
       >
-        {state === 'wrong' && <CodeBlock sql={piecesToLines(task.answer).join('\n')} />}
+        {state === 'wrong' && <CodeBlock wrap sql={piecesToLines(unsorted ?? task.answer).join('\n')} />}
         <span>{task.explanation}</span>
       </LessonFooter>
     </>

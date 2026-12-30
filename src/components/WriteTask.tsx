@@ -6,6 +6,7 @@ import type { Exercise } from '../content/types'
 import { setDialect, type Dialect } from '../progress/store'
 import { runSandboxed, SqlError, stopDatabase, type QueryResult } from '../db/database'
 import { runMysql, runsOnMysql, stopMysql, whyNotMysql } from '../db/mysqlRemote'
+import { asksForOrder } from '../utils/asksForOrder'
 import { explainMismatch } from '../utils/compareRows'
 import { changesDatabase, exerciseScript } from '../utils/exerciseScript'
 import { straightQuotes } from '../utils/straightQuotes'
@@ -122,7 +123,9 @@ export function WriteTask({ exerciseId, dialect = 'postgres', onDone }: { exerci
         : await runSandboxed(exerciseScript(exercise, learner), exercise.dataset, exercise.files)
       setResult(actual)
       const expected = await runSandboxed(exerciseScript(exercise, exercise.solutions[0].postgres), exercise.dataset, exercise.files)
-      const mismatch = explainMismatch(actual, expected, exercise.orderMatters)
+      // Row order counts only when the text asks for one.
+      const orderChecked = exercise.orderMatters && (!!exercise.checkSql || asksForOrder(exercise.prompt))
+      const mismatch = explainMismatch(actual, expected, orderChecked)
       setReason(mismatch ?? '')
       setState(mismatch ? 'wrong' : 'correct')
     } catch (e) {

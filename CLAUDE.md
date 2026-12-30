@@ -255,6 +255,10 @@ Audit of 2026-10-15:
   up to 3 wrong pieces (ALTERNATIVES keywords, the opposite comparison, unused columns of the same tables), each
   run in place of the piece it imitates on PGlite (and MySQL for the mysql version) and kept only if the result
   changes. It takes the 4th slot of a lesson and never uses the lesson's write exercise.
+- Row order (2026-12-30): `orderMatters` + ORDER BY in a solution often only keeps results deterministic. The app checks
+  the order only when the text asks for one (`src/utils/asksForOrder.ts`; ties alone do not count): BuildTask then also
+  accepts the answer without the final ORDER BY, WriteTask compares rows as a set. verify still checks the order. When
+  an exercise is about sorting, say so in its prompt ("ordered by …", "most first").
 - First launch and home (2026-11-26): the owner dropped learning goals and the level check (questions could not tell
   a level). `/welcome`: welcome → SQL dialect → home. Everyone starts at Level 1; a level ahead has "Start here"
   (`knownLevels` in the store, merged as a union; that level and all before it count as known, their skills

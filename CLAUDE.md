@@ -291,7 +291,8 @@ Audit of 2026-10-15:
   (public values only). `npm run ios:build` then Xcode. In the app: no service worker, no Web Push card, no Google
   sign-in (email code; Sign in with Apple planned, the owner has an Apple Developer account); `api/config` and
   `api/account/delete` allow CORS from `capacitor://localhost` only. Pages pad for `env(safe-area-inset-top)`.
-  App icon and splash are still Capacitor placeholders.
+  iPhone only (TARGETED_DEVICE_FAMILY 1), ITSAppUsesNonExemptEncryption false (HTTPS and system crypto only).
+  Apple Developer Program approved (2026-12-30): TestFlight next. Every upload needs a higher CURRENT_PROJECT_VERSION.
 - QA, design and accessibility reports of 2026-11-19 live in `qa-bug-hunt/` (git-ignored, local only).
 - iCloud Desktop sync can create "<name> 2.ts" copies; delete them, never commit them.
 - Next: more labs (level 4, and level 3 on other datasets), two replacement datasets.

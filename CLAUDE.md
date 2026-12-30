@@ -292,7 +292,13 @@ Audit of 2026-10-15:
   sign-in (email code; Sign in with Apple planned, the owner has an Apple Developer account); `api/config` and
   `api/account/delete` allow CORS from `capacitor://localhost` only. Pages pad for `env(safe-area-inset-top)`.
   iPhone only (TARGETED_DEVICE_FAMILY 1), ITSAppUsesNonExemptEncryption false (HTTPS and system crypto only).
-  Apple Developer Program approved (2026-12-30): TestFlight next. Every upload needs a higher CURRENT_PROJECT_VERSION.
+  Apple Developer Program approved; build 1.0 (1) uploaded to TestFlight 2026-12-30. Every upload needs a higher
+  CURRENT_PROJECT_VERSION. The team has no registered devices, so a normal signed archive fails ("no devices"). What
+  works: `npm run ios:build`; archive with CODE_SIGNING_ALLOWED=NO; ad-hoc codesign the frameworks, then the .app with
+  `--entitlements App/App.entitlements` (or Sign in with Apple is lost); add ApplicationProperties:Team to the
+  archive's Info.plist; `xcodebuild -exportArchive -allowProvisioningUpdates` with method app-store-connect, automatic
+  signing, teamID (`defaults read com.apple.dt.Xcode IDEProvisioningTeamByIdentifier`; not kept in this public repo),
+  destination export to check it, then upload. Upload only when the owner says so.
 - QA, design and accessibility reports of 2026-11-19 live in `qa-bug-hunt/` (git-ignored, local only).
 - iCloud Desktop sync can create "<name> 2.ts" copies; delete them, never commit them.
 - Next: more labs (level 4, and level 3 on other datasets), two replacement datasets.
